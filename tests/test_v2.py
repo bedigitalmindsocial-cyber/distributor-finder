@@ -77,3 +77,17 @@ def test_fallback_so_not_called_officer(client):
     msg = client.get("/v2/dealers?pincode=125001").get_json()["message_hi"]
     assert "अफ़सर" not in msg
     assert "और मदद के लिए नीव सीड्स: 📞 97190 89000" in msg
+
+
+def test_flat_fields_for_botspace(client, monkeypatch):
+    """Botspace writes contact properties from flat fields: dealers_shown and date (IST)."""
+    import datetime
+    import neev_v2
+    monkeypatch.setattr(neev_v2, "_today_ist", lambda: datetime.date(2026, 12, 9))
+    d = client.get("/v2/dealers?pincode=125001").get_json()
+    assert d["date"] == "2026-12-09"
+    names = [x["name"] for x in d["dealers"]]
+    assert d["dealers_shown"] == ", ".join(names)
+    assert d["dealers_count"] == 5
+    out = client.get("/v2/dealers?pincode=380001").get_json()
+    assert out["dealers_shown"] == "" and out["dealers_count"] == 0 and out["date"] == "2026-12-09"

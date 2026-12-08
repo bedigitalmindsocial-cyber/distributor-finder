@@ -4,6 +4,7 @@
 message for the farmer. The Sales Officer block is a fallback to Neev's main
 number until the SO sheet is filled (Phase 2).
 """
+import datetime
 import re
 
 from flask import Blueprint, jsonify, request
@@ -13,6 +14,13 @@ FALLBACK_SO = {"name_hi": "नीव सीड्स", "mobile": NEEV_MAIN_MOBIL
 RATE_LINE = "रेट और स्टॉक के लिए डीलर से सीधे बात करें।"
 OUT_OF_AREA_MSG = ("आपके इलाके में अभी नीव सीड्स का डीलर नहीं है। "
                    "हमारी टीम जल्द आपसे बात करेगी। नीव सीड्स: 97190 89000")
+
+_IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+
+def _today_ist():
+    return datetime.datetime.now(_IST).date()
+
 
 _DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -71,6 +79,9 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None):
             "ok": True, "pincode": pin, "match_level": level,
             "district": info.get("district", ""), "state": info.get("state", ""),
             "dealers": out, "so": so,
+            "dealers_shown": ", ".join(d["name"] for d in out),  # flat fields: Botspace reads {var.field}
+            "dealers_count": len(out),
+            "date": _today_ist().isoformat(),
             "message_hi": farmer_message(pin, out, so, info.get("district", "")),
         })
 
