@@ -73,8 +73,17 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
 
     @bp.route("/v2/dealers", methods=["GET"])
     def dealers():
-        pin = normalise_pincode(request.args.get("pincode", ""))
+        raw = request.args.get("pincode", "")
+        pin = normalise_pincode(raw)
         place = (request.args.get("place") or "").strip()
+        if not pin and not place and resolve_fn and re.search(r"[^\W\d_]", raw or ""):
+            # The bot sends whatever the farmer typed as ?pincode=; a town name is resolved here.
+            # The bot cannot show choices yet, so several places is a 400 and the bot asks again.
+            cands = resolve_fn(raw.strip())
+            if len(cands) > 1:
+                return jsonify({"ok": False, "error": "need_choice", "candidates": cands}), 400
+            if cands:
+                pin = cands[0]["pincode"]
         if not pin and place and resolve_fn:
             cands = resolve_fn(place)
             if len(cands) > 1:

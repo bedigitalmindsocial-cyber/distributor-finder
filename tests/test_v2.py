@@ -138,3 +138,25 @@ def test_v2_dealers_by_place_ambiguous(client):
 def test_v2_dealers_unknown_place(client):
     r = client.get("/v2/dealers?place=asdfgh")
     assert r.status_code == 400 and r.get_json()["error"] == "place_not_found"
+
+
+# The bot sends whatever the farmer typed as ?pincode= (Task 12, 8 Dec: "Hisar" got bad_pincode).
+def test_town_typed_in_pincode_field(client):
+    j = client.get("/v2/dealers?pincode=Hisar").get_json()
+    assert j["ok"] and j["pincode"] == "125001" and j["district"] == "Hisar"
+
+
+def test_hindi_town_typed_in_pincode_field(client):
+    j = client.get("/v2/dealers?pincode=हिसार").get_json()
+    assert j["ok"] and j["pincode"] == "125001"
+
+
+def test_ambiguous_town_in_pincode_field_is_400(client):
+    r = client.get("/v2/dealers?pincode=bhadauli")
+    j = r.get_json()
+    assert r.status_code == 400 and j["error"] == "need_choice" and 2 <= len(j["candidates"]) <= 3
+
+
+def test_digits_that_are_not_a_pincode_stay_bad_pincode(client):
+    r = client.get("/v2/dealers?pincode=2224")
+    assert r.status_code == 400 and r.get_json() == {"ok": False, "error": "bad_pincode"}
