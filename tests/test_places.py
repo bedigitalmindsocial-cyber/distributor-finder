@@ -57,3 +57,37 @@ def test_resolve_garbage():
 def test_resolve_candidate_shape():
     c = places.resolve_place("hisar")[0]
     assert set(c) == {"label_hi", "pincode", "district", "state"}
+
+
+FOOT = places.FOOTPRINT
+
+
+def test_every_district_name_gives_a_pincode_in_that_district():
+    d = places._load()
+    bad = []
+    for (canon, state), pin in d["hq"].items():
+        if state in FOOT and places.pincode_info(pin)["district"] != canon:
+            bad.append((canon, pin))
+    assert bad == []
+
+
+def test_fatehabad_resolves_inside_fatehabad():
+    c = places.resolve_place("fatehabad")
+    assert c[0]["district"] == "Fatehabad"
+    assert places.pincode_info(c[0]["pincode"])["district"] == "Fatehabad"
+
+
+def test_exact_town_beats_fuzzy_district():
+    c = places.resolve_place("hansi")
+    assert c and c[0]["district"] == "Hisar" and c[0]["pincode"] == "125033"
+
+
+def test_candidate_district_matches_its_pincode():
+    for q in ["sohana", "rasulpur", "khatauli", "toda", "bhadauli", "rampur", "kharar"]:
+        for c in places.resolve_place(q):
+            assert places.pincode_info(c["pincode"])["district"] == c["district"], (q, c)
+
+
+def test_sub_office_with_district_suffix_is_found():
+    assert places.resolve_place("kharar")
+    assert places.resolve_place("uklana mandi")

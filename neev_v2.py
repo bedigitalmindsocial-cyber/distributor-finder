@@ -79,8 +79,9 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
             cands = resolve_fn(place)
             if len(cands) > 1:
                 return jsonify({"ok": True, "need_choice": True, "candidates": cands})
-            if cands:
-                pin = cands[0]["pincode"]
+            if not cands:
+                return jsonify({"ok": False, "error": "place_not_found"}), 400
+            pin = cands[0]["pincode"]
         if not pin:
             return jsonify({"ok": False, "error": "bad_pincode"}), 400
         rows, level = nearest_fn(pin)
@@ -99,7 +100,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
             "dealers_shown": ", ".join(d["name"] for d in out),  # flat fields: Botspace reads {var.field}
             "dealers_count": len(out),
             "date": _today_ist().isoformat(),
-            "message_hi": farmer_message(pin, out, so, info.get("district_hi", "")),  # Hindi only
+            "message_hi": farmer_message(pin, out, so),  # no place name: 2019 data predates district splits
         })
 
     return bp

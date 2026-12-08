@@ -21,7 +21,9 @@ FUZZY = 0.85
 
 _lock = threading.Lock()
 _data = None
-_OFFICE_SUFFIX = re.compile(r"\s+(?:B\.?\s?O|S\.?\s?O|H\.?\s?O|G\.?\s?P\.?\s?O)\.?$", re.I)
+# "Hansi B.O", "Barwala S.O (Panchkula)", "Barwala SO Hisar" -> the town name only
+_OFFICE_SUFFIX = re.compile(r"\s+(?:B\.?\s?O|S\.?\s?O|H\.?\s?O|G\.?\s?P\.?\s?O)\.?(?:[\s(].*)?$", re.I)
+_RANK = {"HO": 0, "SO": 1, "BO": 2}
 
 
 def _key(s):
@@ -38,7 +40,7 @@ def _load():
             for r in csv.DictReader(f):
                 names[(r["state"], r["raw"])] = (r["canonical_en"], r["hindi"], r["valid_for_state"] == "true")
         votes = collections.defaultdict(collections.Counter)  # pin -> Counter((district, state))
-        offices = collections.defaultdict(set)  # office key -> {(pin, district, state)}
+        offices = collections.defaultdict(set)  # office key -> {pin}
         district_pins = collections.defaultdict(list)  # (district, state) -> [(rank, pin)]
         with gzip.open(PIN_FILE, "rt", encoding="utf-8") as f:
             for r in csv.DictReader(f):
@@ -50,9 +52,8 @@ def _load():
                 votes[pin][(canon, state)] += 1
                 if state not in FOOTPRINT:
                     continue  # name search covers the six footprint states only (keeps memory low)
-                offices[_key(_OFFICE_SUFFIX.sub("", r["office"]))].add((pin, canon, state))
-                rank = {"HO": 0, "PO": 1}.get(r["office_type"], 2)
-                district_pins[(canon, state)].append((rank, pin))
+                offices[_key(_OFFICE_SUFFIX.sub("", r["office"]))].add(pin)
+                district_pins[(canon, state)].append((_RANK.get(r["office_type"], 3), pin))
         pin_info = {}
         for pin, c in votes.items():
             (canon, state), _ = sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[0]
@@ -69,7 +70,13 @@ def _load():
         for (state, raw), (canon, _h, valid) in names.items():
             if valid:
                 district_keys.setdefault(_key(raw), set()).add((canon, state))
-        hq_pin = {k: sorted(v)[0][1] for k, v in district_pins.items()}
+        # a district's own pincode: head office first, then sub office, and only a pin
+        # that itself resolves to that district (the file has stray rows on other pins)
+        hq_pin = {}
+        for k, v in district_pins.items():
+            own = sorted(rp for rp in v if pin_info.get(rp[1]) == k)
+            if own:
+                hq_pin[k] = own[0][1]
         _data = {"pin": pin_info, "hindi": hindi_of, "offices": offices,
                  "districts": district_keys, "hq": hq_pin}
         return _data
@@ -119,14 +126,25 @@ def resolve_place(text, limit=3):
     if len(q) < 3:
         return []
     d = _load()
+    def from_district(k):
+        return [_candidate(d, d["hq"][cs], *cs) for cs in sorted(d["districts"][k]) if cs in d["hq"]]
+
+    def from_office(k):
+        return [_candidate(d, pin, *d["pin"][pin]) for pin in sorted(d["offices"][k]) if pin in d["pin"]]
+
+    # exact district, exact town/village, then near spellings (so "hansi" is Hansi, not Jhansi)
     out = []
-    for k in _best(d["districts"], q)[:1]:
-        for canon, state in sorted(d["districts"][k], key=lambda cs: (cs[1] not in FOOTPRINT, cs)):
-            out.append(_candidate(d, d["hq"][(canon, state)], canon, state))
+    if q in d["districts"]:
+        out = from_district(q)
+    if not out and q in d["offices"]:
+        out = from_office(q)
+    if not out:
+        for k in _best(d["districts"], q)[:1]:
+            out = from_district(k)
     if not out:
         for k in _best(d["offices"], q)[:1]:
-            for pin, canon, state in sorted(d["offices"][k], key=lambda x: (x[2] not in FOOTPRINT, x)):
-                out.append(_candidate(d, pin, canon, state))
+            out = from_office(k)
+    out.sort(key=lambda c: c["state"] not in FOOTPRINT)
     seen, uniq = set(), []
     for c in out:
         if c["pincode"] not in seen:

@@ -105,7 +105,9 @@ def test_pincode_inside_a_sentence():
 def test_v2_dealers_fills_district_and_state(client):
     j = client.get("/v2/dealers?pincode=125001").get_json()
     assert j["district"] == "Hisar" and j["state"] == "Haryana"
-    assert "आपके पिनकोड 125001 (हिसार) के पास" in j["message_hi"]
+    # 2019 data names the old parent district for later splits (Shamli, Malerkotla...):
+    # keep the place out of the farmer's message, CRM fields only
+    assert "आपके पिनकोड 125001 के पास" in j["message_hi"]
 
 
 def test_v2_message_has_no_english_place(client):
@@ -131,3 +133,8 @@ def test_v2_dealers_by_place_single(client):
 def test_v2_dealers_by_place_ambiguous(client):
     j = client.get("/v2/dealers?place=bhadauli").get_json()
     assert j["ok"] and j["need_choice"] and 2 <= len(j["candidates"]) <= 3
+
+
+def test_v2_dealers_unknown_place(client):
+    r = client.get("/v2/dealers?place=asdfgh")
+    assert r.status_code == 400 and r.get_json()["error"] == "place_not_found"
