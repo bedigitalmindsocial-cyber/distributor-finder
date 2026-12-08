@@ -1,0 +1,79 @@
+import os
+
+import main
+
+FIX = os.path.join(os.path.dirname(__file__), "fixtures")
+RATE_LINE = "रेट और स्टॉक के लिए डीलर से सीधे बात करें"
+
+
+def test_normalise_hindi_digits_and_spaces():
+    from neev_v2 import normalise_pincode
+    assert normalise_pincode("१२५ ००१") == "125001"
+    assert normalise_pincode(" 125-001 ") == "125001"
+    assert normalise_pincode("12500") is None
+    assert normalise_pincode("hisar") is None
+
+
+def test_dealers_exact(client):
+    r = client.get("/v2/dealers?pincode=125001")
+    assert r.status_code == 200
+    d = r.get_json()
+    assert d["ok"] is True
+    assert d["pincode"] == "125001"
+    assert d["match_level"] == main.sheet_nearest("125001")[1]
+    assert len(d["dealers"]) == 5
+    assert d["dealers"][0]["pincode"] == "125001"
+    assert d["dealers"][0]["mobile"] == "9306401471"
+    assert set(d["dealers"][0]) == {"name", "address", "mobile", "pincode"}
+
+
+def test_dealers_accepts_hindi_digits(client):
+    d = client.get("/v2/dealers?pincode=" + "१२५००१").get_json()
+    assert d["pincode"] == "125001"
+    assert len(d["dealers"]) == 5
+
+
+def test_out_of_area(client):
+    d = client.get("/v2/dealers?pincode=380001").get_json()
+    assert d["ok"] is True
+    assert d["match_level"] == "none"
+    assert d["dealers"] == []
+    assert "97190 89000" in d["message_hi"]
+
+
+def test_bad_pincode(client):
+    r = client.get("/v2/dealers?pincode=abc")
+    assert r.status_code == 400
+    assert r.get_json() == {"ok": False, "error": "bad_pincode"}
+
+
+def test_no_price_in_message(client):
+    msg = client.get("/v2/dealers?pincode=125001").get_json()["message_hi"]
+    assert "₹" not in msg
+    assert RATE_LINE in msg
+    assert msg.count("रेट") == 1
+
+
+def test_message_lists_dealers_and_so(client):
+    msg = client.get("/v2/dealers?pincode=125001").get_json()["message_hi"]
+    assert "125001" in msg
+    assert "1. बालाजी कृषि स्टोर (बांदाहेड़ी)" in msg
+    assert "93064 01471" in msg
+    assert "नीव सीड्स" in msg and "नींव" not in msg
+
+
+def test_fallback_so(client):
+    d = client.get("/v2/dealers?pincode=125001").get_json()
+    assert d["so"] == {"name_hi": "नीव सीड्स", "mobile": "9719089000", "source": "fallback"}
+
+
+def test_wa_unchanged(client):
+    for p in ("125001", "999999"):
+        expected = open(os.path.join(FIX, f"wa_{p}.txt"), "rb").read()
+        assert client.get(f"/wa?pincode={p}").data == expected
+
+
+def test_fallback_so_not_called_officer(client):
+    msg = client.get("/v2/dealers?pincode=125001").get_json()["message_hi"]
+    assert "अफ़सर" not in msg
+    assert "और मदद के लिए नीव सीड्स: 📞 97190 89000" in msg

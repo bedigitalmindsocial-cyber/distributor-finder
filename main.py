@@ -1036,4 +1036,9 @@ def ping_public():
                     "sheet_cache_rows": len(_SHEET_CACHE["rows"] or []),
                     "sheet_cache_age_s": int(time.time() - _SHEET_CACHE["at"]) if _SHEET_CACHE["rows"] is not None else None})
 
+
+# ---- Botspace funnel JSON endpoints (Phase 1) ----
+import neev_v2  # noqa: E402
+app.register_blueprint(neev_v2.make_blueprint(lambda p: sheet_nearest(p), extract_mobile))
+
 if __name__=="__main__": app.run(host="0.0.0.0",port=8080)

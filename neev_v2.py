@@ -1,0 +1,77 @@
+"""JSON endpoints for the Botspace WhatsApp funnel (Phase 1).
+
+/v2/dealers returns the 5 nearest distributors plus a ready-to-send Hindi
+message for the farmer. The Sales Officer block is a fallback to Neev's main
+number until the SO sheet is filled (Phase 2).
+"""
+import re
+
+from flask import Blueprint, jsonify, request
+
+NEEV_MAIN_MOBILE = "9719089000"
+FALLBACK_SO = {"name_hi": "नीव सीड्स", "mobile": NEEV_MAIN_MOBILE, "source": "fallback"}
+RATE_LINE = "रेट और स्टॉक के लिए डीलर से सीधे बात करें।"
+OUT_OF_AREA_MSG = ("आपके इलाके में अभी नीव सीड्स का डीलर नहीं है। "
+                   "हमारी टीम जल्द आपसे बात करेगी। नीव सीड्स: 97190 89000")
+
+_DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def normalise_pincode(raw):
+    """Devanagari digits to ASCII, drop spaces/dashes; 6 digits or None."""
+    s = str(raw or "").translate(_DEVANAGARI)
+    s = re.sub(r"[\s\-.,]", "", s)
+    return s if re.fullmatch(r"\d{6}", s) else None
+
+
+def pretty_mobile(m):
+    """9306401471 -> '93064 01471' (first number only)."""
+    m = (m or "").split(",")[0].strip()
+    return m[:5] + " " + m[5:] if len(m) == 10 else m
+
+
+def farmer_message(pin, dealers, so, place=""):
+    if not dealers:
+        return OUT_OF_AREA_MSG
+    where = pin + (" (" + place + ")" if place else "")
+    lines = ["आपके पिनकोड " + where + " के पास नीव सीड्स के डीलर:", ""]
+    for i, d in enumerate(dealers, 1):
+        lines.append(str(i) + ". " + d["name"])
+        if d["mobile"]:
+            lines.append("   📞 " + pretty_mobile(d["mobile"]))
+    if so.get("source") == "fallback":
+        lines += ["", "और मदद के लिए नीव सीड्स: 📞 " + pretty_mobile(so["mobile"])]
+    else:
+        lines += ["", "आपके इलाके के नीव सीड्स अफ़सर:",
+                  "👤 " + so["name_hi"] + "  📞 " + pretty_mobile(so["mobile"])]
+    lines.append(RATE_LINE)
+    return "\n".join(lines)
+
+
+def make_blueprint(nearest_fn, mobile_fn, place_fn=None):
+    """nearest_fn(pin) -> (rows, level); mobile_fn(details_hi) -> 'm1, m2';
+    place_fn(pin) -> {'district','state'} | None (Task 3)."""
+    bp = Blueprint("neev_v2", __name__)
+
+    @bp.route("/v2/dealers", methods=["GET"])
+    def dealers():
+        pin = normalise_pincode(request.args.get("pincode", ""))
+        if not pin:
+            return jsonify({"ok": False, "error": "bad_pincode"}), 400
+        rows, level = nearest_fn(pin)
+        out = [{
+            "name": (r.get("name") or (r.get("details_hi") or "").split("\n")[0][:80]).strip(),
+            "address": (r.get("address") or "").strip(),
+            "mobile": mobile_fn(r.get("details_hi")).split(",")[0].strip(),
+            "pincode": r.get("pincode", ""),
+        } for r in rows]
+        info = (place_fn(pin) if place_fn else None) or {}
+        so = dict(FALLBACK_SO)
+        return jsonify({
+            "ok": True, "pincode": pin, "match_level": level,
+            "district": info.get("district", ""), "state": info.get("state", ""),
+            "dealers": out, "so": so,
+            "message_hi": farmer_message(pin, out, so, info.get("district", "")),
+        })
+
+    return bp
