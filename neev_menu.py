@@ -28,16 +28,15 @@ def _now_ist():
 def menu_id(month):
     """Months with the same rows share an id (the first such month), so a flow needs one list per id."""
     rows = MENUS[month]
-    return "m%d" % min(m for m, r in MENUS.items() if r == rows)
+    return "M%d" % min(m for m, r in MENUS.items() if r == rows)
 
 
 def payload(month):
     rows = [{"code": r["code"], "title": r["title"]} for r in MENUS[month]]
-    out = {"ok": True, "month": month, "menu_id": menu_id(month), "count": len(rows), "rows": rows,
-           "text_hi": "किस फ़सल का बीज देख रहे हैं जी? नंबर या कोड लिखें:\n"
-                      + "\n".join("%d. %s" % (i + 1, r["title"]) for i, r in enumerate(rows))}
-    for i in range(MAX_ROWS):
+    out = {"ok": True, "month": month, "menu_id": menu_id(month), "count": len(rows), "rows": rows}
+    for i in range(MAX_ROWS):  # flat fields for Botspace response mapping; the flow branches on menu_id
         out["row_%d" % (i + 1)] = rows[i]["title"] if i < len(rows) else ""
+        out["code_%d" % (i + 1)] = rows[i]["code"] if i < len(rows) else ""
     return out
 
 

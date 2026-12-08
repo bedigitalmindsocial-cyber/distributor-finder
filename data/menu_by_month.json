@@ -7,18 +7,6 @@
    "in_season": true
   },
   {
-   "code": "4357",
-   "title": "4357 पछेती गेहूं",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "2963",
-   "title": "2963 जौ",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
    "code": "1402",
    "title": "1402 मूंग",
    "category": "Field Crop",
@@ -31,6 +19,12 @@
    "in_season": false
   },
   {
+   "code": "3808",
+   "title": "3808 चारा ज्वार",
+   "category": "Forage Crop",
+   "in_season": false
+  },
+  {
    "code": "3555",
    "title": "3555 चारा मक्का",
    "category": "Forage Crop",
@@ -38,15 +32,9 @@
   },
   {
    "code": "5155",
-   "title": "5155 सूडान चरी",
+   "title": "5155 मल्टीकट ज्वार",
    "category": "Forage Crop",
    "in_season": true
-  },
-  {
-   "code": "3808",
-   "title": "3808 चारा ज्वार",
-   "category": "Forage Crop",
-   "in_season": false
   }
  ],
  "2": [
@@ -69,16 +57,10 @@
    "in_season": true
   },
   {
-   "code": "PB-1401",
-   "title": "PB-1401 बासमती धान",
+   "code": "1010",
+   "title": "1010 देसी कपास",
    "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "PR-114",
-   "title": "PR-114 धान",
-   "category": "Field Crop",
-   "in_season": true
+   "in_season": false
   },
   {
    "code": "3555",
@@ -88,7 +70,7 @@
   },
   {
    "code": "5155",
-   "title": "5155 सूडान चरी",
+   "title": "5155 मल्टीकट ज्वार",
    "category": "Forage Crop",
    "in_season": true
   },
@@ -113,20 +95,14 @@
    "in_season": true
   },
   {
-   "code": "PB-1401",
-   "title": "PB-1401 बासमती धान",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "PR-114",
-   "title": "PR-114 धान",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
    "code": "1010",
    "title": "1010 देसी कपास",
+   "category": "Field Crop",
+   "in_season": true
+  },
+  {
+   "code": "2224",
+   "title": "2224 बसंत मक्का",
    "category": "Field Crop",
    "in_season": true
   },
@@ -138,13 +114,13 @@
   },
   {
    "code": "5161",
-   "title": "5161 सूडान चरी",
+   "title": "5161 मल्टीकट ज्वार",
    "category": "Forage Crop",
    "in_season": true
   },
   {
-   "code": "1001",
-   "title": "1001 चारा पालक",
+   "code": "3555",
+   "title": "3555 चारा मक्का",
    "category": "Forage Crop",
    "in_season": true
   }
@@ -169,26 +145,26 @@
    "in_season": true
   },
   {
-   "code": "PB-1121",
-   "title": "PB-1121 बासमती धान",
+   "code": "3322",
+   "title": "3322 ग्वार",
    "category": "Field Crop",
    "in_season": true
   },
   {
-   "code": "PR-126",
-   "title": "PR-126 धान",
+   "code": "1747",
+   "title": "1747 हाइब्रिड धान",
    "category": "Field Crop",
    "in_season": true
   },
   {
    "code": "5161",
-   "title": "5161 सूडान चरी",
+   "title": "5161 मल्टीकट ज्वार",
    "category": "Forage Crop",
    "in_season": true
   },
   {
    "code": "1001",
-   "title": "1001 चारा पालक",
+   "title": "1001 गर्मी बरसीम",
    "category": "Forage Crop",
    "in_season": true
   },
@@ -213,6 +189,12 @@
    "in_season": true
   },
   {
+   "code": "3322",
+   "title": "3322 ग्वार",
+   "category": "Field Crop",
+   "in_season": true
+  },
+  {
    "code": "1747",
    "title": "1747 हाइब्रिड धान",
    "category": "Field Crop",
@@ -225,26 +207,20 @@
    "in_season": true
   },
   {
-   "code": "PR-114",
-   "title": "PR-114 धान",
-   "category": "Field Crop",
+   "code": "3414",
+   "title": "3414 चारा मक्का",
+   "category": "Forage Crop",
+   "in_season": true
+  },
+  {
+   "code": "5161",
+   "title": "5161 मल्टीकट ज्वार",
+   "category": "Forage Crop",
    "in_season": true
   },
   {
    "code": "4751",
    "title": "4751 चारा बाजरा",
-   "category": "Forage Crop",
-   "in_season": true
-  },
-  {
-   "code": "1001",
-   "title": "1001 चारा पालक",
-   "category": "Forage Crop",
-   "in_season": true
-  },
-  {
-   "code": "3808",
-   "title": "3808 चारा ज्वार",
    "category": "Forage Crop",
    "in_season": true
   }
@@ -275,26 +251,26 @@
    "in_season": true
   },
   {
-   "code": "PR-126",
-   "title": "PR-126 धान",
+   "code": "3322",
+   "title": "3322 ग्वार",
    "category": "Field Crop",
    "in_season": true
   },
   {
-   "code": "4751",
-   "title": "4751 चारा बाजरा",
-   "category": "Forage Crop",
-   "in_season": true
-  },
-  {
-   "code": "1001",
-   "title": "1001 चारा पालक",
+   "code": "3414",
+   "title": "3414 चारा मक्का",
    "category": "Forage Crop",
    "in_season": true
   },
   {
    "code": "3808",
    "title": "3808 चारा ज्वार",
+   "category": "Forage Crop",
+   "in_season": true
+  },
+  {
+   "code": "4751",
+   "title": "4751 चारा बाजरा",
    "category": "Forage Crop",
    "in_season": true
   }
@@ -313,6 +289,12 @@
    "in_season": true
   },
   {
+   "code": "3322",
+   "title": "3322 ग्वार",
+   "category": "Field Crop",
+   "in_season": true
+  },
+  {
    "code": "1401",
    "title": "1401 मूंग",
    "category": "Field Crop",
@@ -325,26 +307,20 @@
    "in_season": true
   },
   {
-   "code": "2424",
-   "title": "2424 बासमती धान",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "4547",
-   "title": "4547 बरसीम",
+   "code": "3414",
+   "title": "3414 चारा मक्का",
    "category": "Forage Crop",
    "in_season": true
   },
   {
-   "code": "4602",
-   "title": "4602 चारा जई",
+   "code": "3808",
+   "title": "3808 चारा ज्वार",
    "category": "Forage Crop",
    "in_season": true
   },
   {
-   "code": "9909",
-   "title": "9909 चारा सरसों",
+   "code": "4751",
+   "title": "4751 चारा बाजरा",
    "category": "Forage Crop",
    "in_season": true
   }
@@ -365,18 +341,6 @@
   {
    "code": "3232",
    "title": "3232 पीली सरसों",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "2222",
-   "title": "2222 खरीफ़ मक्का",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "2511",
-   "title": "2511 बाजरा",
    "category": "Field Crop",
    "in_season": true
   },
@@ -419,16 +383,16 @@
    "in_season": true
   },
   {
-   "code": "2222",
-   "title": "2222 खरीफ़ मक्का",
+   "code": "2963",
+   "title": "2963 जौ",
    "category": "Field Crop",
-   "in_season": true
+   "in_season": false
   },
   {
-   "code": "2511",
-   "title": "2511 बाजरा",
+   "code": "4355",
+   "title": "4355 गेहूं",
    "category": "Field Crop",
-   "in_season": true
+   "in_season": false
   },
   {
    "code": "4547",
@@ -451,12 +415,6 @@
  ],
  "10": [
   {
-   "code": "2963",
-   "title": "2963 जौ",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
    "code": "4355",
    "title": "4355 गेहूं",
    "category": "Field Crop",
@@ -469,21 +427,21 @@
    "in_season": true
   },
   {
+   "code": "2963",
+   "title": "2963 जौ",
+   "category": "Field Crop",
+   "in_season": true
+  },
+  {
+   "code": "4357",
+   "title": "4357 पछेती गेहूं",
+   "category": "Field Crop",
+   "in_season": true
+  },
+  {
    "code": "3232",
    "title": "3232 पीली सरसों",
    "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "3101",
-   "title": "3101 तोरिया",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "3942",
-   "title": "3942 चिकरी",
-   "category": "Forage Crop",
    "in_season": true
   },
   {
@@ -495,20 +453,32 @@
   {
    "code": "4602",
    "title": "4602 चारा जई",
+   "category": "Forage Crop",
+   "in_season": true
+  },
+  {
+   "code": "3942",
+   "title": "3942 चिकरी",
    "category": "Forage Crop",
    "in_season": true
   }
  ],
  "11": [
   {
+   "code": "4355",
+   "title": "4355 गेहूं",
+   "category": "Field Crop",
+   "in_season": true
+  },
+  {
    "code": "2963",
    "title": "2963 जौ",
    "category": "Field Crop",
    "in_season": true
   },
   {
-   "code": "4355",
-   "title": "4355 गेहूं",
+   "code": "4357",
+   "title": "4357 पछेती गेहूं",
    "category": "Field Crop",
    "in_season": true
   },
@@ -525,18 +495,6 @@
    "in_season": true
   },
   {
-   "code": "3101",
-   "title": "3101 तोरिया",
-   "category": "Field Crop",
-   "in_season": true
-  },
-  {
-   "code": "3942",
-   "title": "3942 चिकरी",
-   "category": "Forage Crop",
-   "in_season": true
-  },
-  {
    "code": "4547",
    "title": "4547 बरसीम",
    "category": "Forage Crop",
@@ -545,6 +503,12 @@
   {
    "code": "4602",
    "title": "4602 चारा जई",
+   "category": "Forage Crop",
+   "in_season": true
+  },
+  {
+   "code": "3942",
+   "title": "3942 चिकरी",
    "category": "Forage Crop",
    "in_season": true
   }
@@ -569,8 +533,20 @@
    "in_season": true
   },
   {
+   "code": "3808",
+   "title": "3808 चारा ज्वार",
+   "category": "Forage Crop",
+   "in_season": false
+  },
+  {
    "code": "3555",
    "title": "3555 चारा मक्का",
+   "category": "Forage Crop",
+   "in_season": false
+  },
+  {
+   "code": "3942",
+   "title": "3942 चिकरी",
    "category": "Forage Crop",
    "in_season": false
   }

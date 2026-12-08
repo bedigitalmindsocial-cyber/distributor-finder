@@ -17,8 +17,8 @@ def test_menu_for_given_month(client):
 def test_identical_months_share_menu_id(client):
     a = client.get("/v2/menu?month=10").get_json()
     b = client.get("/v2/menu?month=11").get_json()
-    assert a["rows"] == b["rows"] and a["menu_id"] == b["menu_id"] == "m10"
-    assert client.get("/v2/menu?month=12").get_json()["menu_id"] == "m12"
+    assert a["rows"] == b["rows"] and a["menu_id"] == b["menu_id"] == "M10"
+    assert client.get("/v2/menu?month=12").get_json()["menu_id"] == "M12"
 
 
 def test_default_month_is_india_time(client, monkeypatch):
@@ -36,6 +36,15 @@ def test_bad_month(client):
     assert client.get("/v2/menu?month=abc").status_code == 400
 
 
-def test_text_menu_numbered(client):
+def test_rows_carry_codes_and_no_typed_number_menu(client):
     j = client.get("/v2/menu?month=12").get_json()
-    assert j["text_hi"].splitlines()[1].startswith("1. 2224")
+    assert "text_hi" not in j
+    assert j["code_1"] == j["rows"][0]["code"] == "2224"
+
+
+def test_data_matches_kb_build():
+    import json, os
+    kb = os.path.expanduser("~/Downloads/neev-botspace/kb/out/menu_by_month.json")
+    if os.path.exists(kb):
+        mine = json.load(open(os.path.join(os.path.dirname(neev_menu.__file__), "data", "menu_by_month.json")))
+        assert mine == json.load(open(kb)), "copy kb/out/menu_by_month.json into data/"
