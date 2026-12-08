@@ -15,10 +15,11 @@ def test_menu_for_given_month(client):
 
 
 def test_identical_months_share_menu_id(client):
-    a = client.get("/v2/menu?month=10").get_json()
-    b = client.get("/v2/menu?month=11").get_json()
-    assert a["rows"] == b["rows"] and a["menu_id"] == b["menu_id"] == "M10"
-    assert client.get("/v2/menu?month=12").get_json()["menu_id"] == "M12"
+    got = {m: client.get(f"/v2/menu?month={m}").get_json() for m in range(1, 13)}
+    for m, j in got.items():
+        first = min(k for k, v in got.items() if v["rows"] == j["rows"])
+        assert j["menu_id"] == "M%d" % first
+    assert got[12]["menu_id"] == "M12"
 
 
 def test_default_month_is_india_time(client, monkeypatch):
