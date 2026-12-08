@@ -100,3 +100,34 @@ def test_pincode_inside_a_sentence():
     assert normalise_pincode("मेरा पिन १२५००१ है") == "125001"
     assert normalise_pincode("125001 या 125005") is None   # two pincodes: ask again
     assert normalise_pincode("फ़ोन 9306401471") is None     # 10-digit mobile is not a pincode
+
+
+def test_v2_dealers_fills_district_and_state(client):
+    j = client.get("/v2/dealers?pincode=125001").get_json()
+    assert j["district"] == "Hisar" and j["state"] == "Haryana"
+    assert "आपके पिनकोड 125001 (हिसार) के पास" in j["message_hi"]
+
+
+def test_v2_message_has_no_english_place(client):
+    j = client.get("/v2/dealers?pincode=152116").get_json()
+    assert "FAZILKA" not in j["message_hi"] and "Fazilka" not in j["message_hi"]
+
+
+def test_v2_resolve(client):
+    j = client.get("/v2/resolve?q=hisar").get_json()
+    assert j["ok"] and j["candidates"][0]["district"] == "Hisar"
+
+
+def test_v2_resolve_empty(client):
+    j = client.get("/v2/resolve?q=asdfgh").get_json()
+    assert j["ok"] and j["candidates"] == []
+
+
+def test_v2_dealers_by_place_single(client):
+    j = client.get("/v2/dealers?place=hisar").get_json()
+    assert j["ok"] and j["pincode"].startswith("125")
+
+
+def test_v2_dealers_by_place_ambiguous(client):
+    j = client.get("/v2/dealers?place=bhadauli").get_json()
+    assert j["ok"] and j["need_choice"] and 2 <= len(j["candidates"]) <= 3

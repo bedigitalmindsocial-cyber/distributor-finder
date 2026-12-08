@@ -60,14 +60,27 @@ def farmer_message(pin, dealers, so, place=""):
     return "\n".join(lines)
 
 
-def make_blueprint(nearest_fn, mobile_fn, place_fn=None):
+def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
     """nearest_fn(pin) -> (rows, level); mobile_fn(details_hi) -> 'm1, m2';
-    place_fn(pin) -> {'district','state'} | None (Task 3)."""
+    place_fn(pin) -> {'district','state','district_hi'} | None;
+    resolve_fn(text) -> [{'label_hi','pincode','district','state'}] (Task 3)."""
     bp = Blueprint("neev_v2", __name__)
+
+    @bp.route("/v2/resolve", methods=["GET"])
+    def resolve():
+        q = (request.args.get("q") or "").strip()
+        return jsonify({"ok": True, "candidates": resolve_fn(q) if (resolve_fn and q) else []})
 
     @bp.route("/v2/dealers", methods=["GET"])
     def dealers():
         pin = normalise_pincode(request.args.get("pincode", ""))
+        place = (request.args.get("place") or "").strip()
+        if not pin and place and resolve_fn:
+            cands = resolve_fn(place)
+            if len(cands) > 1:
+                return jsonify({"ok": True, "need_choice": True, "candidates": cands})
+            if cands:
+                pin = cands[0]["pincode"]
         if not pin:
             return jsonify({"ok": False, "error": "bad_pincode"}), 400
         rows, level = nearest_fn(pin)
@@ -86,7 +99,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None):
             "dealers_shown": ", ".join(d["name"] for d in out),  # flat fields: Botspace reads {var.field}
             "dealers_count": len(out),
             "date": _today_ist().isoformat(),
-            "message_hi": farmer_message(pin, out, so, info.get("district", "")),
+            "message_hi": farmer_message(pin, out, so, info.get("district_hi", "")),  # Hindi only
         })
 
     return bp

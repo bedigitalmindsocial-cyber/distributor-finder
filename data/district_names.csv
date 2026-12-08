@@ -1,0 +1,252 @@
+state,raw,canonical_en,hindi,valid_for_state,note
+Haryana,AMBALA,Ambala,अंबाला,true,
+Haryana,Ambala,Ambala,अंबाला,true,
+Haryana,Ambala City,Ambala,अंबाला,true,"Ambala City is a town in Ambala district, mapped to the district"
+Haryana,BHIWANI,Bhiwani,भिवानी,true,Charkhi Dadri district was carved out of Bhiwani in 2016; some 2019 pincodes listed here may now fall in Charkhi Dadri
+Haryana,Bhiwani,Bhiwani,भिवानी,true,Charkhi Dadri district was carved out of Bhiwani in 2016; some 2019 pincodes listed here may now fall in Charkhi Dadri
+Haryana,DARBHANGA,Darbhanga,दरभंगा,false,Invalid for Haryana: Darbhanga is in Bihar
+Haryana,FARIDABAD,Faridabad,फरीदाबाद,true,
+Haryana,FATEHABAD,Fatehabad,फतेहाबाद,true,
+Haryana,GURGAON,Gurugram,गुरुग्राम,true,Renamed from Gurgaon to Gurugram in 2016
+Haryana,HISAR,Hisar,हिसार,true,
+Haryana,JHAJJAR,Jhajjar,झज्जर,true,
+Haryana,JIND,Jind,जींद,true,
+Haryana,Jind,Jind,जींद,true,
+Haryana,KAITHAL,Kaithal,कैथल,true,
+Haryana,KARNAL,Karnal,करनाल,true,
+Haryana,KURUKSHETRA,Kurukshetra,कुरुक्षेत्र,true,
+Haryana,Kaithal,Kaithal,कैथल,true,
+Haryana,Kurukshetra,Kurukshetra,कुरुक्षेत्र,true,
+Haryana,MAHENDRAGARH,Mahendragarh,महेंद्रगढ़,true,
+Haryana,MEWAT,Nuh,नूंह,true,Mewat district renamed Nuh in 2016
+Haryana,PALWAL,Palwal,पलवल,true,
+Haryana,PANCHKULA,Panchkula,पंचकूला,true,
+Haryana,PANIPAT,Panipat,पानीपत,true,
+Haryana,Panipat,Panipat,पानीपत,true,
+Haryana,REWARI,Rewari,रेवाड़ी,true,
+Haryana,ROHTAK,Rohtak,रोहतक,true,
+Haryana,SIRSA,Sirsa,सिरसा,true,
+Haryana,SONIPAT,Sonipat,सोनीपत,true,
+Haryana,SOUTH WEST DELHI,South West Delhi,दक्षिण पश्चिम दिल्ली,false,Invalid for Haryana: South West Delhi is in the NCT of Delhi
+Haryana,YAMUNANAGAR,Yamunanagar,यमुनानगर,true,
+Punjab,AMRITSAR,Amritsar,अमृतसर,true,
+Punjab,BARNALA,Barnala,बरनाला,true,
+Punjab,BATHINDA,Bathinda,बठिंडा,true,
+Punjab,CHANDIGHAR,Chandigarh,चंडीगढ़,false,"Misspelt; Chandigarh is a Union Territory, not a Punjab district"
+Punjab,FARIDKOT,Faridkot,फरीदकोट,true,
+Punjab,FATEHGARH SAHIB,Fatehgarh Sahib,फतेहगढ़ साहिब,true,
+Punjab,FAZILKA,Fazilka,फाजिल्का,true,
+Punjab,FIROZPUR,Ferozepur,फिरोजपुर,true,Spelling variant of Ferozepur
+Punjab,Ferozepur,Ferozepur,फिरोजपुर,true,Mixed-case duplicate of FIROZPUR
+Punjab,GURDASPUR,Gurdaspur,गुरदासपुर,true,
+Punjab,HOSHIARPUR,Hoshiarpur,होशियारपुर,true,
+Punjab,JALANDHAR,Jalandhar,जालंधर,true,
+Punjab,JHAJJAR,Jhajjar,झज्जर,false,"Data error: Jhajjar is in Haryana, not Punjab"
+Punjab,KAPURTHALA,Kapurthala,कपूरथला,true,
+Punjab,LUDHIANA,Ludhiana,लुधियाना,true,
+Punjab,MANSA,Mansa,मानसा,true,
+Punjab,MOGA,Moga,मोगा,true,
+Punjab,MOHALI,Sahibzada Ajit Singh Nagar,मोहाली,true,Official name Sahibzada Ajit Singh Nagar (साहिबजादा अजीत सिंह नगर); Hindi press and farmers use मोहाली
+Punjab,MUKTSAR,Sri Muktsar Sahib,श्री मुक्तसर साहिब,true,Renamed Muktsar -> Sri Muktsar Sahib
+Punjab,NAWANSHAHR,Shaheed Bhagat Singh Nagar,नवांशहर,true,Official name Shaheed Bhagat Singh Nagar (शहीद भगत सिंह नगर); Hindi press still mostly uses नवांशहर
+Punjab,PATHANKOT,Pathankot,पठानकोट,true,
+Punjab,PATIALA,Patiala,पटियाला,true,
+Punjab,ROPAR,Rupnagar,रूपनगर,true,"Old name Ropar (रोपड़), official name Rupnagar"
+Punjab,RUPNAGAR,Rupnagar,रूपनगर,true,
+Punjab,SANGRUR,Sangrur,संगरूर,true,
+Punjab,TARN TARAN,Tarn Taran,तरनतारन,true,
+Rajasthan,AJMER,Ajmer,अजमेर,true,Beawar district carved partly from Ajmer in 2023; 2019 pincodes still list the parent district
+Rajasthan,ALWAR,Alwar,अलवर,true,Khairthal-Tijara and part of Kotputli-Behror carved from Alwar in 2023; 2019 pincodes still list the parent district
+Rajasthan,BANSWARA,Banswara,बांसवाड़ा,true,
+Rajasthan,BARAN,Baran,बारां,true,
+Rajasthan,BARMER,Barmer,बाड़मेर,true,Balotra district carved from Barmer in 2023; 2019 pincodes still list the parent district
+Rajasthan,BHARATPUR,Bharatpur,भरतपुर,true,Deeg district carved from Bharatpur in 2023; 2019 pincodes still list the parent district
+Rajasthan,BHILWARA,Bhilwara,भीलवाड़ा,true,
+Rajasthan,BIKANER,Bikaner,बीकानेर,true,
+Rajasthan,BUNDI,Bundi,बूंदी,true,
+Rajasthan,CHITTORGARH,Chittorgarh,चित्तौड़गढ़,true,
+Rajasthan,CHURU,Churu,चूरू,true,
+Rajasthan,DAUSA,Dausa,दौसा,true,
+Rajasthan,DHOLPUR,Dholpur,धौलपुर,true,
+Rajasthan,DUNGARPUR,Dungarpur,डूंगरपुर,true,
+Rajasthan,HANUMANGARH,Hanumangarh,हनुमानगढ़,true,
+Rajasthan,JAIPUR,Jaipur,जयपुर,true,Part of Jaipur went to Kotputli-Behror in 2023; 2019 pincodes still list the parent district
+Rajasthan,JAISALMER,Jaisalmer,जैसलमेर,true,
+Rajasthan,JALOR,Jalore,जालोर,true,"Spelling variant JALOR, official English Jalore"
+Rajasthan,JHAJJAR,Jhajjar,झज्जर,false,"Data error: Jhajjar is in Haryana, not Rajasthan"
+Rajasthan,JHALAWAR,Jhalawar,झालावाड़,true,
+Rajasthan,JHUJHUNU,Jhunjhunu,झुंझुनूं,true,"Misspelling JHUJHUNU, official Jhunjhunu"
+Rajasthan,JODHPUR,Jodhpur,जोधपुर,true,Phalodi district carved from Jodhpur in 2023; 2019 pincodes still list the parent district
+Rajasthan,Jaipur,Jaipur,जयपुर,true,Mixed-case duplicate of JAIPUR
+Rajasthan,KARAULI,Karauli,करौली,true,
+Rajasthan,KOTA,Kota,कोटा,true,
+Rajasthan,NAGAUR,Nagaur,नागौर,true,Didwana-Kuchaman district carved from Nagaur in 2023; 2019 pincodes still list the parent district
+Rajasthan,PALI,Pali,पाली,true,
+Rajasthan,PRATAPGHAR,Pratapgarh,प्रतापगढ़,true,"Misspelling PRATAPGHAR, official Pratapgarh"
+Rajasthan,RAJSAMAND,Rajsamand,राजसमंद,true,
+Rajasthan,SAWAI MADHOPUR,Sawai Madhopur,सवाई माधोपुर,true,
+Rajasthan,SIKAR,Sikar,सीकर,true,
+Rajasthan,SIROHI,Sirohi,सिरोही,true,
+Rajasthan,SRI GANGANAGAR,Sri Ganganagar,श्रीगंगानगर,true,
+Rajasthan,SRIGANGANAGAR,Sri Ganganagar,श्रीगंगानगर,true,"Spelling variant without space, same district as SRI GANGANAGAR"
+Rajasthan,TONK,Tonk,टोंक,true,
+Rajasthan,UDAIPUR,Udaipur,उदयपुर,true,Salumbar district carved from Udaipur in 2023; 2019 pincodes still list the parent district
+Uttar Pradesh,AGRA,Agra,आगरा,true,
+Uttar Pradesh,ALIGARH,Aligarh,अलीगढ़,true,
+Uttar Pradesh,ALLAHABAD,Prayagraj,प्रयागराज,true,Renamed from Allahabad (2018)
+Uttar Pradesh,AMBEDKAR NAGAR,Ambedkar Nagar,अंबेडकर नगर,true,
+Uttar Pradesh,AMETHI,Amethi,अमेठी,true,
+Uttar Pradesh,AMROHA,Amroha,अमरोहा,true,Formerly Jyotiba Phule Nagar
+Uttar Pradesh,AURAIYA,Auraiya,औरैया,true,
+Uttar Pradesh,AURANGABAD,Aurangabad,औरंगाबाद,false,"Not a UP district; Aurangabad is in Bihar (or Maharashtra, now Chhatrapati Sambhajinagar). Data error"
+Uttar Pradesh,AZAMGARH,Azamgarh,आजमगढ़,true,
+Uttar Pradesh,Aligarh,Aligarh,अलीगढ़,true,
+Uttar Pradesh,BAGPAT,Baghpat,बागपत,true,Official English spelling is Baghpat
+Uttar Pradesh,BAHRAICH,Bahraich,बहराइच,true,
+Uttar Pradesh,BALLIA,Ballia,बलिया,true,
+Uttar Pradesh,BALRAMPUR,Balrampur,बलरामपुर,true,
+Uttar Pradesh,BANDA,Banda,बांदा,true,
+Uttar Pradesh,BARABANKI,Barabanki,बाराबंकी,true,
+Uttar Pradesh,BAREILLY,Bareilly,बरेली,true,
+Uttar Pradesh,BASTI,Basti,बस्ती,true,
+Uttar Pradesh,BIJNOR,Bijnor,बिजनौर,true,
+Uttar Pradesh,BUDAUN,Budaun,बदायूं,true,
+Uttar Pradesh,BULANDSHAHR,Bulandshahr,बुलंदशहर,true,
+Uttar Pradesh,CHANDAULI,Chandauli,चंदौली,true,
+Uttar Pradesh,CHITRAKOOT,Chitrakoot,चित्रकूट,true,
+Uttar Pradesh,DEORIA,Deoria,देवरिया,true,
+Uttar Pradesh,ETAH,Etah,एटा,true,
+Uttar Pradesh,ETAWAH,Etawah,इटावा,true,
+Uttar Pradesh,FAIZABAD,Ayodhya,अयोध्या,true,Renamed from Faizabad (2018)
+Uttar Pradesh,FARRUKHABAD,Farrukhabad,फर्रुखाबाद,true,
+Uttar Pradesh,FATEHPUR,Fatehpur,फतेहपुर,true,
+Uttar Pradesh,FIROZABAD,Firozabad,फिरोजाबाद,true,
+Uttar Pradesh,GAUTAM BUDDHA NAGAR,Gautam Buddha Nagar,गौतम बुद्ध नगर,true,Noida / Greater Noida district
+Uttar Pradesh,GHAZIABAD,Ghaziabad,गाजियाबाद,true,
+Uttar Pradesh,GHAZIPUR,Ghazipur,गाजीपुर,true,
+Uttar Pradesh,GONDA,Gonda,गोंडा,true,
+Uttar Pradesh,GORAKHPUR,Gorakhpur,गोरखपुर,true,
+Uttar Pradesh,Gorakhpur,Gorakhpur,गोरखपुर,true,
+Uttar Pradesh,HAMIRPUR,Hamirpur,हमीरपुर,true,UP district; a Himachal Pradesh district shares the name
+Uttar Pradesh,HAPUR,Hapur,हापुड़,true,
+Uttar Pradesh,HARDOI,Hardoi,हरदोई,true,
+Uttar Pradesh,HARIDWAR,Haridwar,हरिद्वार,false,"Belongs to Uttarakhand, not UP"
+Uttar Pradesh,HATHRAS,Hathras,हाथरस,true,
+Uttar Pradesh,JALAUN,Jalaun,जालौन,true,
+Uttar Pradesh,JAUNPUR,Jaunpur,जौनपुर,true,
+Uttar Pradesh,JHAJJAR,Jhajjar,झज्जर,false,"Belongs to Haryana, not UP"
+Uttar Pradesh,JHANSI,Jhansi,झांसी,true,
+Uttar Pradesh,KANNAUJ,Kannauj,कन्नौज,true,
+Uttar Pradesh,KANPUR DEHAT,Kanpur Dehat,कानपुर देहात,true,
+Uttar Pradesh,KANPUR NAGAR,Kanpur Nagar,कानपुर नगर,true,
+Uttar Pradesh,KANSHIRAM NAGAR,Kasganj,कासगंज,true,Kanshiram Nagar renamed Kasganj
+Uttar Pradesh,KAUSHAMBI,Kaushambi,कौशांबी,true,
+Uttar Pradesh,KHERI,Lakhimpur Kheri,लखीमपुर खीरी,true,Official district name is Lakhimpur Kheri
+Uttar Pradesh,KUSHINAGAR,Kushinagar,कुशीनगर,true,
+Uttar Pradesh,LALITPUR,Lalitpur,ललितपुर,true,
+Uttar Pradesh,LUCKNOW,Lucknow,लखनऊ,true,
+Uttar Pradesh,Lucknow,Lucknow,लखनऊ,true,
+Uttar Pradesh,MAHARAJGANJ,Maharajganj,महराजगंज,true,
+Uttar Pradesh,MAHOBA,Mahoba,महोबा,true,
+Uttar Pradesh,MAHRAJGANJ,Maharajganj,महराजगंज,true,Spelling variant of Maharajganj
+Uttar Pradesh,MAINPURI,Mainpuri,मैनपुरी,true,
+Uttar Pradesh,MATHURA,Mathura,मथुरा,true,
+Uttar Pradesh,MAU,Mau,मऊ,true,
+Uttar Pradesh,MEERUT,Meerut,मेरठ,true,
+Uttar Pradesh,MIRZAPUR,Mirzapur,मिर्जापुर,true,
+Uttar Pradesh,MORADABAD,Moradabad,मुरादाबाद,true,
+Uttar Pradesh,MUZAFFARNAGAR,Muzaffarnagar,मुजफ्फरनगर,true,
+Uttar Pradesh,Maharajganj,Maharajganj,महराजगंज,true,
+Uttar Pradesh,PILIBHIT,Pilibhit,पीलीभीत,true,
+Uttar Pradesh,PRATAPGARH,Pratapgarh,प्रतापगढ़,true,UP district; a Rajasthan district shares the name
+Uttar Pradesh,Pilibhit,Pilibhit,पीलीभीत,true,
+Uttar Pradesh,Prayagraj Allahabad,Prayagraj,प्रयागराज,true,Renamed from Allahabad (2018)
+Uttar Pradesh,RAEBARELI,Raebareli,रायबरेली,true,
+Uttar Pradesh,RAIGARH(MH),Raigad,रायगड,false,"Raigad district, Maharashtra; not UP. Data error"
+Uttar Pradesh,RAMPUR,Rampur,रामपुर,true,
+Uttar Pradesh,SAHARANPUR,Saharanpur,सहारनपुर,true,
+Uttar Pradesh,SAMBHAL,Sambhal,संभल,true,
+Uttar Pradesh,SANT KABIR NAGAR,Sant Kabir Nagar,संत कबीर नगर,true,
+Uttar Pradesh,SANT RAVIDAS NAGAR,Bhadohi,भदोही,true,Sant Ravidas Nagar renamed Bhadohi
+Uttar Pradesh,SHAHJAHANPUR,Shahjahanpur,शाहजहांपुर,true,
+Uttar Pradesh,SHRAWASTI,Shravasti,श्रावस्ती,true,Official English spelling is Shravasti
+Uttar Pradesh,SIDDHARTHNAGAR,Siddharthnagar,सिद्धार्थनगर,true,
+Uttar Pradesh,SITAPUR,Sitapur,सीतापुर,true,
+Uttar Pradesh,SONBHADRA,Sonbhadra,सोनभद्र,true,
+Uttar Pradesh,SULTANPUR,Sultanpur,सुल्तानपुर,true,
+Uttar Pradesh,Shahjahanpur,Shahjahanpur,शाहजहांपुर,true,
+Uttar Pradesh,UNNAO,Unnao,उन्नाव,true,
+Uttar Pradesh,VARANASI,Varanasi,वाराणसी,true,
+Uttar Pradesh,Varanasi,Varanasi,वाराणसी,true,
+Madhya Pradesh,AGAR MALWA,Agar Malwa,आगर मालवा,true,
+Madhya Pradesh,ALIRAJPUR,Alirajpur,अलीराजपुर,true,
+Madhya Pradesh,ANUPPUR,Anuppur,अनूपपुर,true,
+Madhya Pradesh,ASHOK NAGAR,Ashoknagar,अशोकनगर,true,Official spelling is one word: Ashoknagar
+Madhya Pradesh,BALAGHAT,Balaghat,बालाघाट,true,
+Madhya Pradesh,BARWANI,Barwani,बड़वानी,true,
+Madhya Pradesh,BETUL,Betul,बैतूल,true,
+Madhya Pradesh,BHIND,Bhind,भिंड,true,
+Madhya Pradesh,BHOPAL,Bhopal,भोपाल,true,
+Madhya Pradesh,BURHANPUR,Burhanpur,बुरहानपुर,true,
+Madhya Pradesh,Balaghat,Balaghat,बालाघाट,true,
+Madhya Pradesh,CHHATARPUR,Chhatarpur,छतरपुर,true,
+Madhya Pradesh,CHHINDWARA,Chhindwara,छिंदवाड़ा,true,Pandhurna carved out as a separate district in 2023; 2019 pincodes may cover it
+Madhya Pradesh,DAMOH,Damoh,दमोह,true,
+Madhya Pradesh,DARBHANGA,Darbhanga,दरभंगा,false,Data error: Darbhanga is in Bihar
+Madhya Pradesh,DATIA,Datia,दतिया,true,
+Madhya Pradesh,DEWAS,Dewas,देवास,true,
+Madhya Pradesh,DHAR,Dhar,धार,true,
+Madhya Pradesh,DINDORI,Dindori,डिंडोरी,true,
+Madhya Pradesh,GUNA,Guna,गुना,true,
+Madhya Pradesh,GWALIOR,Gwalior,ग्वालियर,true,
+Madhya Pradesh,HARDA,Harda,हरदा,true,
+Madhya Pradesh,HOSHANGABAD,Narmadapuram,नर्मदापुरम,true,Renamed from Hoshangabad (2022)
+Madhya Pradesh,Hoshangabad,Narmadapuram,नर्मदापुरम,true,Renamed from Hoshangabad (2022)
+Madhya Pradesh,INDORE,Indore,इंदौर,true,
+Madhya Pradesh,Indore,Indore,इंदौर,true,
+Madhya Pradesh,JABALPUR,Jabalpur,जबलपुर,true,
+Madhya Pradesh,JHABUA,Jhabua,झाबुआ,true,
+Madhya Pradesh,JHAJJAR,Jhajjar,झज्जर,false,Data error: Jhajjar is in Haryana
+Madhya Pradesh,KATNI,Katni,कटनी,true,
+Madhya Pradesh,KHANDWA,Khandwa,खंडवा,true,Officially also called East Nimar
+Madhya Pradesh,KHARGONE,Khargone,खरगोन,true,Officially also called West Nimar
+Madhya Pradesh,MANDLA,Mandla,मंडला,true,
+Madhya Pradesh,MANDSAUR,Mandsaur,मंदसौर,true,
+Madhya Pradesh,MORENA,Morena,मुरैना,true,
+Madhya Pradesh,NARSINGHPUR,Narsinghpur,नरसिंहपुर,true,
+Madhya Pradesh,NEEMUCH,Neemuch,नीमच,true,
+Madhya Pradesh,Neemuch,Neemuch,नीमच,true,
+Madhya Pradesh,PANNA,Panna,पन्ना,true,
+Madhya Pradesh,RAISEN,Raisen,रायसेन,true,
+Madhya Pradesh,RAJGARH,Rajgarh,राजगढ़,true,
+Madhya Pradesh,RATLAM,Ratlam,रतलाम,true,
+Madhya Pradesh,REWA,Rewa,रीवा,true,Mauganj carved out as a separate district in 2023; 2019 pincodes may cover it
+Madhya Pradesh,SAGAR,Sagar,सागर,true,
+Madhya Pradesh,SATNA,Satna,सतना,true,Maihar carved out as a separate district in 2023; 2019 pincodes may cover it
+Madhya Pradesh,SEHORE,Sehore,सीहोर,true,
+Madhya Pradesh,SEONI,Seoni,सिवनी,true,
+Madhya Pradesh,SHAHDOL,Shahdol,शहडोल,true,
+Madhya Pradesh,SHAJAPUR,Shajapur,शाजापुर,true,
+Madhya Pradesh,SHEOPUR,Sheopur,श्योपुर,true,
+Madhya Pradesh,SHIVPURI,Shivpuri,शिवपुरी,true,
+Madhya Pradesh,SIDHI,Sidhi,सीधी,true,
+Madhya Pradesh,SINGRAULI,Singrauli,सिंगरौली,true,
+Madhya Pradesh,Seoni,Seoni,सिवनी,true,
+Madhya Pradesh,TIKAMGARH,Tikamgarh,टीकमगढ़,true,Niwari carved out as a separate district in 2018; 2019 pincodes may cover it
+Madhya Pradesh,UJJAIN,Ujjain,उज्जैन,true,
+Madhya Pradesh,UMARIA,Umaria,उमरिया,true,
+Madhya Pradesh,VIDISHA,Vidisha,विदिशा,true,
+Uttarakhand,ALMORA,Almora,अल्मोड़ा,true,
+Uttarakhand,BAGESHWAR,Bageshwar,बागेश्वर,true,
+Uttarakhand,CHAMOLI,Chamoli,चमोली,true,
+Uttarakhand,CHAMPAWAT,Champawat,चंपावत,true,
+Uttarakhand,DEHRADUN,Dehradun,देहरादून,true,
+Uttarakhand,HARIDWAR,Haridwar,हरिद्वार,true,
+Uttarakhand,HAZARIBAG,Hazaribagh,हजारीबाग,false,"Data error: Hazaribagh is in Jharkhand, not Uttarakhand"
+Uttarakhand,NAINITAL,Nainital,नैनीताल,true,
+Uttarakhand,PAURI GARHWAL,Pauri Garhwal,पौड़ी गढ़वाल,true,
+Uttarakhand,PITHORAGARH,Pithoragarh,पिथौरागढ़,true,
+Uttarakhand,RUDRAPRAYAG,Rudraprayag,रुद्रप्रयाग,true,
+Uttarakhand,TEHRI GARHWAL,Tehri Garhwal,टिहरी गढ़वाल,true,
+Uttarakhand,UDHAM SINGH NAGAR,Udham Singh Nagar,ऊधम सिंह नगर,true,Hindi papers also write it as one word: ऊधमसिंह नगर
+Uttarakhand,UTTARKASHI,Uttarkashi,उत्तरकाशी,true,

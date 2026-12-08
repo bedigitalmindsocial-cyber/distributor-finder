@@ -1039,7 +1039,9 @@ def ping_public():
 
 # ---- Botspace funnel JSON endpoints (Phase 1) ----
 import neev_v2  # noqa: E402
-app.register_blueprint(neev_v2.make_blueprint(lambda p: sheet_nearest(p), extract_mobile))
+import places  # noqa: E402
+app.register_blueprint(neev_v2.make_blueprint(lambda p: sheet_nearest(p), extract_mobile,
+                                              places.pincode_info, places.resolve_place))
 import neev_menu
 app.register_blueprint(neev_menu.make_blueprint())
 
