@@ -91,3 +91,12 @@ def test_flat_fields_for_botspace(client, monkeypatch):
     assert d["dealers_count"] == 5
     out = client.get("/v2/dealers?pincode=380001").get_json()
     assert out["dealers_shown"] == "" and out["dealers_count"] == 0 and out["date"] == "2026-12-09"
+
+
+def test_pincode_inside_a_sentence():
+    from neev_v2 import normalise_pincode
+    assert normalise_pincode("पिनकोड 125001") == "125001"
+    assert normalise_pincode("125001 हिसार") == "125001"
+    assert normalise_pincode("मेरा पिन १२५००१ है") == "125001"
+    assert normalise_pincode("125001 या 125005") is None   # two pincodes: ask again
+    assert normalise_pincode("फ़ोन 9306401471") is None     # 10-digit mobile is not a pincode

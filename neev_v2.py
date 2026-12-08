@@ -26,10 +26,14 @@ _DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
 
 
 def normalise_pincode(raw):
-    """Devanagari digits to ASCII, drop spaces/dashes; 6 digits or None."""
-    s = str(raw or "").translate(_DEVANAGARI)
-    s = re.sub(r"[\s\-.,]", "", s)
-    return s if re.fullmatch(r"\d{6}", s) else None
+    """Devanagari digits to ASCII, drop spaces/dashes; 6 digits or None.
+    Also takes the one 6-digit number inside a sentence ("पिनकोड 125001")."""
+    t = str(raw or "").translate(_DEVANAGARI)
+    s = re.sub(r"[\s\-.,]", "", t)
+    if re.fullmatch(r"\d{6}", s):
+        return s
+    runs = re.findall(r"(?<!\d)\d{6}(?!\d)", t)  # a pincode inside a sentence: exactly one 6-digit run
+    return runs[0] if len(runs) == 1 else None
 
 
 def pretty_mobile(m):
