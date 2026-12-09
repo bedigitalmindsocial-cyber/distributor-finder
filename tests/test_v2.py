@@ -24,7 +24,7 @@ def test_dealers_exact(client):
     assert len(d["dealers"]) == 5
     assert d["dealers"][0]["pincode"] == "125001"
     assert d["dealers"][0]["mobile"] == "9306401471"
-    assert set(d["dealers"][0]) == {"name", "address", "mobile", "pincode"}
+    assert set(d["dealers"][0]) == {"name", "address", "address_hi", "mobile", "mobiles", "pincode"}
 
 
 def test_dealers_accepts_hindi_digits(client):
@@ -167,3 +167,22 @@ def test_everyday_word_in_pincode_field_is_not_a_town(client):
     for w in ("Hello", "rate", "haan", "kya", "Punjab"):
         r = client.get("/v2/dealers?pincode=" + w)
         assert r.status_code == 400, w
+
+
+def test_message_has_hindi_address_and_every_mobile():
+    """Chirag 9 Dec 2026: the old dealer message had the full address and all mobile numbers; keep both."""
+    from neev_v2 import farmer_message, hindi_address
+    hi = ("एस.पी. सिंह एग्रो ट्रेडर्स (जटऊ)\nपता: नारखी रोड जट्टऊ, जिला-फिरोजाबाद, राज्य-उत्तर प्रदेश, "
+          "पिनकोड-283203, मोबाइल नंबर-7505821866, 9897361858")
+    assert hindi_address(hi) == "नारखी रोड जट्टऊ, जिला-फिरोजाबाद, राज्य-उत्तर प्रदेश, पिनकोड-283203"
+    d = {"name": "एस.पी. सिंह एग्रो ट्रेडर्स (जटऊ)", "address_hi": hindi_address(hi),
+         "mobile": "7505821866", "mobiles": "7505821866, 9897361858"}
+    msg = farmer_message("283203", [d], {"source": "fallback", "mobile": "9719089000"})
+    assert "📍 नारखी रोड जट्टऊ, जिला-फिरोजाबाद" in msg
+    assert "📞 75058 21866, 98973 61858" in msg
+
+
+def test_payload_carries_all_mobiles_and_hindi_address(client):
+    d = client.get("/v2/dealers?pincode=125001").get_json()["dealers"][0]
+    assert d["mobile"] == "9306401471" and d["mobiles"] == "9306401471"
+    assert d["address_hi"] == "बस स्टैंड के पास, हिसार"

@@ -42,6 +42,22 @@ def pretty_mobile(m):
     return m[:5] + " " + m[5:] if len(m) == 10 else m
 
 
+def pretty_mobiles(ms):
+    """'7505821866, 9897361858' -> '75058 21866, 98973 61858' (every number)."""
+    return ", ".join(pretty_mobile(m) for m in (ms or "").split(",") if m.strip())
+
+
+_MOBILE_PART = re.compile(r"[,\s]*(मोबाइल|मो\.?\s*[:-]|फ़ोन\s*[:-]|फोन\s*[:-]|mobile).*$", re.S | re.I)
+
+
+def hindi_address(details_hi):
+    """Hindi address from the sheet's details text: lines after the name, 'पता:' dropped, phone part cut off."""
+    lines = [l.strip() for l in (details_hi or "").split("\n")[1:] if l.strip()]
+    text = " ".join(lines)
+    text = re.sub(r"^पता\s*[:：-]\s*", "", text)
+    return _MOBILE_PART.sub("", text).strip(" ,.-")
+
+
 def farmer_message(pin, dealers, so, place=""):
     if not dealers:
         return OUT_OF_AREA_MSG
@@ -49,8 +65,10 @@ def farmer_message(pin, dealers, so, place=""):
     lines = ["आपके पिनकोड " + where + " के पास नीव सीड्स के डीलर:", ""]
     for i, d in enumerate(dealers, 1):
         lines.append(str(i) + ". " + d["name"])
-        if d["mobile"]:
-            lines.append("   📞 " + pretty_mobile(d["mobile"]))
+        if d.get("address_hi"):
+            lines.append("   📍 " + d["address_hi"])
+        if d.get("mobiles") or d.get("mobile"):
+            lines.append("   📞 " + pretty_mobiles(d.get("mobiles") or d["mobile"]))
     if so.get("source") == "fallback":
         lines += ["", "और मदद के लिए नीव सीड्स: 📞 " + pretty_mobile(so["mobile"])]
     else:
@@ -97,7 +115,9 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
         out = [{
             "name": (r.get("name") or (r.get("details_hi") or "").split("\n")[0][:80]).strip(),
             "address": (r.get("address") or "").strip(),
+            "address_hi": hindi_address(r.get("details_hi")),
             "mobile": mobile_fn(r.get("details_hi")).split(",")[0].strip(),
+            "mobiles": mobile_fn(r.get("details_hi")),
             "pincode": r.get("pincode", ""),
         } for r in rows]
         info = (place_fn(pin) if place_fn else None) or {}
