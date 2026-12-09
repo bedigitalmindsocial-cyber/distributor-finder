@@ -1044,5 +1044,7 @@ app.register_blueprint(neev_v2.make_blueprint(lambda p: sheet_nearest(p), extrac
                                               places.pincode_info, places.resolve_place))
 import neev_menu
 app.register_blueprint(neev_menu.make_blueprint())
+import neev_router  # noqa: E402
+app.register_blueprint(neev_router.make_blueprint())
 
 if __name__=="__main__": app.run(host="0.0.0.0",port=8080)

@@ -1,0 +1,318 @@
+"""Message router: every farmer message gets an intent, a Hindi reply and a next step.
+Cases are real messages from the Dec 2025 to Dec 2026 Botspace log (names, phones and pincodes removed)."""
+import pytest
+
+import neev_router as R
+
+
+def r(msg, **ctx):
+    return R.route(msg, **ctx)
+
+
+# ---------- never silent ----------
+@pytest.mark.parametrize("msg", ["", "   ", "kuch bhi", "😊", "a", "????", "asdf qwer", "?"])
+def test_every_message_gets_a_reply(msg):
+    out = r(msg)
+    assert out["reply_hi"].strip(), msg
+    assert out["next"] in R.NEXT_STEPS
+
+
+def test_only_other_bots_auto_replies_get_no_reply():
+    # replying to another business's auto-reply makes two bots talk forever
+    for m in ["Thank you for contacting Shree Traders! Please let us know how we can help you.",
+              "We're unavailable right now but will get back to you soon"]:
+        assert r(m)["next"] == "none" and r(m)["reply_hi"] == ""
+
+
+# ---------- pincode ----------
+@pytest.mark.parametrize("msg,pin", [("125001", "125001"), ("mera pin 125001 hai", "125001"),
+                                     ("पिनकोड १२५००१", "125001"), ("125 001", "125001")])
+def test_pincode_goes_to_dealers(msg, pin):
+    out = r(msg)
+    assert out["intent"] == "pincode" and out["next"] == "dealers" and out["pincode"] == pin
+
+
+@pytest.mark.parametrize("msg", ["12500", "1250011", "pin 12500 hai"])
+def test_wrong_digit_count_is_reasked(msg):
+    out = r(msg, stage="pincode_pending")
+    assert out["intent"] == "pincode_wrong" and out["next"] == "ask_pincode"
+    assert "6 अंकों" in out["reply_hi"]
+
+
+def test_phone_number_is_not_a_pincode():
+    out = r("9719089000")
+    assert out["intent"] != "pincode"
+
+
+# ---------- product codes ----------
+@pytest.mark.parametrize("msg,code", [("4355", "4355"), ("Want more information about 2224", "2224"),
+                                      ("2224 ki jankari", "2224"), ("hello 3808", "3808"),
+                                      ("जानना चाहते हैं 4355 की खासियत?", "4355"),
+                                      ("@Neev 2511", "2511")])
+def test_code_opens_card(msg, code):
+    out = r(msg)
+    assert out["product_code"] == code and out["next"] == "product_card", msg
+
+
+@pytest.mark.parametrize("msg", ["322240", "2224 chahiye pin 272001", "2021 se kheti kar raha hu",
+                                 "1001 rupay bhej diye"])
+def test_codes_inside_numbers_years_and_money_are_ignored(msg):
+    out = r(msg)
+    assert out["product_code"] in ("", "2224"), msg
+    if "272001" in msg:
+        assert out["product_code"] == "2224" and out["pincode"] == "272001" and out["next"] == "dealers"
+
+
+def test_pusa_1401_is_paddy_not_moong():
+    out = r("Pusa 1401 dhan ka beej chahiye")
+    assert out["product_code"] != "1401" and out["crop"] == "धान"
+
+
+# ---------- ad pre-filled messages (old flows that answered them are off) ----------
+def test_ad_dealer_prefill_asks_pincode_with_product():
+    out = r("मेरे नज़दीकी 4355 गेहूँ के डीलर का पता बताइये।")
+    assert out["product_code"] == "4355" and out["next"] == "ask_pincode" and out["intent"] == "where_to_buy"
+
+
+def test_ad_rate_prefill_answers_price_and_asks_pincode():
+    out = r("नीव 4355 का क्या रेट है?")
+    assert out["intent"] == "price" and out["product_code"] == "4355" and out["next"] == "ask_pincode"
+
+
+# ---------- price / where / quality ----------
+@pytest.mark.parametrize("msg", ["rate kya hai", "kimat batao", "भाव क्या है", "price", "2 kg ka rate",
+                                 "kitne ka hai packet", "रेट क्या है", "rate kya h"])
+def test_price(msg):
+    out = r(msg)
+    assert out["intent"] == "price" and out["next"] == "ask_pincode", msg
+    assert "डीलर" in out["reply_hi"]
+    assert not any(ch in out["reply_hi"] for ch in "₹"), "never a price"
+
+
+@pytest.mark.parametrize("msg", ["seed treatment karna jaruri hai", "वेरेटी कौन सी है", "pratap"])
+def test_price_traps(msg):
+    assert r(msg)["intent"] != "price", msg
+
+
+@pytest.mark.parametrize("msg", ["kaha milega", "dealer ka number do", "najdeek dukan batao",
+                                 "मेरे नज़दीकी डीलर का पता बताइये।", "beej kahan milega",
+                                 "hisar me distributor kaun hai"])
+def test_where_to_buy(msg):
+    out = r(msg)
+    assert out["intent"] == "where_to_buy" and out["next"] == "ask_pincode", msg
+
+
+@pytest.mark.parametrize("msg", ["asli beej hai kya", "guarantee hai kya", "nakli to nahi"])
+def test_quality(msg):
+    assert r(msg)["intent"] == "seed_quality", msg
+
+
+# ---------- side doors ----------
+@pytest.mark.parametrize("msg", ["job chahiye", "bsc agriculture fresher hu", "resume bhej raha hu",
+                                 "naukri", "vacancy hai kya", "Neev Careers | General | Main job ke liye"])
+def test_job(msg):
+    out = r(msg)
+    assert out["intent"] == "job" and out["next"] == "careers", msg
+
+
+def test_jobner_is_not_a_job():
+    assert r("jobner")["intent"] != "job"
+
+
+@pytest.mark.parametrize("msg", ["mujhe dealership chahiye", "distributor banna hai", "meri beej bhandar ki dukan hai",
+                                 "I want distributorship", "डीलरशिप चाहिए", "thok me chahiye dukan ke liye"])
+def test_dealership(msg):
+    out = r(msg)
+    assert out["intent"] == "dealership" and out["next"] == "trade", msg
+
+
+@pytest.mark.parametrize("msg", ["beej nahi uga", "germination nahi hua", "nakli beej diya dealer ne",
+                                 "4355 bilkul kharab nikla", "बीज अंकुरित नहीं हुआ", "complaint karni hai"])
+def test_complaint_goes_to_team_even_with_a_code(msg):
+    out = r(msg)
+    assert out["intent"] == "complaint" and out["next"] == "care", msg
+
+
+@pytest.mark.parametrize("msg", ["courier se bhej do", "cash on delivery hai kya", "parcel kab aayega",
+                                 "payment kar diya hai", "ghar pe bhej do"])
+def test_order_delivery_goes_to_team(msg):
+    out = r(msg)
+    assert out["intent"] == "order_delivery" and out["next"] == "care", msg
+
+
+@pytest.mark.parametrize("msg", ["call karo", "baat karni hai", "manager ka number do", "contact number"])
+def test_call_request(msg):
+    out = r(msg)
+    assert out["intent"] == "call_request", msg
+    assert "97190 89000" in out["reply_hi"]
+
+
+# ---------- season and crops ----------
+@pytest.mark.parametrize("msg", ["abhi kaun sa beej lagayein", "is time kya boye", "december me kya bijai kare",
+                                 "is mausam me kya lagaye"])
+def test_season_pitch_lists_this_months_products(msg):
+    out = r(msg, month=12)
+    assert out["intent"] == "season" and out["next"] == "ask_pincode", msg
+    assert "2224" in out["reply_hi"] and "4357" in out["reply_hi"]
+
+
+@pytest.mark.parametrize("msg,crop,codes", [
+    ("gehu", "गेहूं", ["4355", "4357"]), ("gehun", "गेहूं", ["4355", "4357"]), ("genhu", "गेहूं", ["4355", "4357"]),
+    ("kanak", "गेहूं", ["4355", "4357"]), ("गेहूं", "गेहूं", ["4355", "4357"]), ("GEHU", "गेहूं", ["4355", "4357"]),
+    ("sarso", "सरसों", ["2772", "3232"]), ("dhan", "धान", ["1747", "2424"]), ("bajra", "बाजरा", ["2511", "2571"]),
+    ("makka", "मक्का", ["2224", "2222"]), ("चारा", "चारा", ["3808"]),
+])
+def test_crop_word_lists_neev_varieties(msg, crop, codes):
+    out = r(msg)
+    assert out["intent"] == "crop" and out["crop"] == crop, msg
+    for c in codes:
+        assert c in out["reply_hi"], (msg, c)
+
+
+@pytest.mark.parametrize("msg,code", [("जौ", "2963"), ("barley", "2963"), ("guar", "3322"), ("ग्वार", "3322")])
+def test_single_variety_crop_opens_card(msg, code):
+    out = r(msg)
+    assert out["product_code"] == code and out["next"] == "product_card", msg
+
+
+@pytest.mark.parametrize("msg", ["germination ki guarantee hai kya", "security guard ki job", "मैं जौनपुर से हूँ",
+                                 "Gwarighat jabalpur", "dhaniya ka beej", "makkar sahab"])
+def test_crop_traps(msg):
+    out = r(msg)
+    assert out["product_code"] not in ("3322", "2963"), msg
+    assert out["crop"] not in ("ग्वार", "जौ", "धान", "मक्का"), msg
+
+
+def test_crop_neev_does_not_sell():
+    out = r("aloo ka beej")
+    assert out["intent"] == "crop_other" and out["next"] == "crop_menu"
+
+
+# ---------- greetings, ok, names at the pincode step ----------
+@pytest.mark.parametrize("msg", ["hi", "Hello", "ram ram", "नमस्ते", "hlo", "jai shree ram", "sat sri akal"])
+def test_greeting_welcomes_with_menu(msg):
+    out = r(msg)
+    assert out["intent"] == "greeting" and out["next"] == "crop_menu", msg
+
+
+@pytest.mark.parametrize("msg", ["ok", "thanks", "ठीक है", "haan ji", "👍"])
+def test_ok_while_pincode_pending_reasks(msg):
+    out = r(msg, stage="pincode_pending")
+    assert out["next"] == "ask_pincode" and "पिनकोड" in out["reply_hi"], msg
+
+
+def test_ok_after_dealers_is_a_short_thanks():
+    out = r("thanks", stage="details_given")
+    assert out["intent"] == "ok" and out["next"] == "none" and out["reply_hi"]
+
+
+def test_text_at_pincode_step_is_tried_as_a_place():
+    out = r("sunil kumar", stage="pincode_pending")
+    assert out["next"] == "place_lookup"
+
+
+def test_price_at_pincode_step_explains_then_reasks():
+    out = r("rate kya hai", stage="pincode_pending")
+    assert out["intent"] == "price" and out["next"] == "ask_pincode"
+
+
+# ---------- media ----------
+def test_photo_or_video_gets_a_reply():
+    out = r("https://botspace-uploads.s3.eu-west-1.amazonaws.com/6319d7a1/x.jpg")
+    assert out["intent"] == "media" and out["reply_hi"] and out["next"] in ("ask_pincode", "care")
+
+
+# ---------- copy rules ----------
+def test_all_replies_follow_copy_rules():
+    for m in R.SAMPLE_MESSAGES:
+        out = r(m)
+        t = out["reply_hi"]
+        assert "—" not in t and "–" not in t, m
+        assert "₹" not in t and "रुपये" not in t, m
+        assert len(out["buttons"]) <= 3 and all(len(b) <= 20 for b in out["buttons"]), m
+
+
+def test_endpoint(client):
+    j = client.get("/v2/route", query_string={"m": "gehu"}).get_json()
+    assert j["ok"] and j["intent"] == "crop" and j["next"] == "variety_list"
+    j = client.get("/v2/route", query_string={"m": "rate kya hai", "stage": "pincode_pending"}).get_json()
+    assert j["next"] == "ask_pincode"
+
+
+# ---------- corpus review fixes (9 Dec) ----------
+@pytest.mark.parametrize("msg", ["ਮੈਨੂੰ ਪੰਜਾਬ ਵਿੱਚ ਨੀਵ ਇੰਪਰੂਵਡ ਮੂੰਗੀ ਬੀਜ 1400 ਨਾਲ ਸਬੰਧਤ ਜਾਣਕਾਰੀ ਦਿਓ।",
+                                 "मुझे उत्तर प्रदेश में नीव मूंग बीज 1400 के बारे में सारी जानकारी चाहिए।", "1400"])
+def test_old_moong_1400_ads_list_moong_seeds(msg):
+    out = r(msg)
+    assert out["crop"] == "मूंग" and "1401" in out["reply_hi"] and "1402" in out["reply_hi"], msg
+
+
+def test_old_moong_1400_price_ad_is_price():
+    out = r("ਮੈਨੂੰ ਪੰਜਾਬ ਵਿੱਚ ਨੀਵ ਇੰਪਰੂਵਡ ਮੂੰਗੀ ਬੀਜ 1400 ਦਾ ਇੱਕ ਪੈਕੇਟ ਕਿੰਨੇ ਦਾ ਮਿਲਦਾ ਹੈ?")
+    assert out["intent"] == "price" and out["next"] == "ask_pincode"
+
+
+@pytest.mark.parametrize("msg,intent", [("Template Reply - हां", "ok"), ("Template Reply - नज़दीकी डीलर", "where_to_buy"),
+                                        ("List Reply - 4355 गेंहू बीज", "product"), ("Quick Reply - वापस जाएं (Go Back)", "unclear")])
+def test_old_button_texts_are_read_without_the_prefix(msg, intent):
+    assert r(msg)["intent"] == intent, msg
+
+
+@pytest.mark.parametrize("msg", ["Bhind Madhya Pradesh", "fatehabad haryana", "sirsa", "हिसार"])
+def test_a_place_sent_first_is_looked_up(msg):
+    out = r(msg)
+    assert out["next"] == "place_lookup" and out["intent"] == "place", msg
+
+
+def test_common_words_are_not_places():
+    for m in ["hi", "gehu", "kuch bhi", "ok ji"]:
+        assert r(m)["next"] != "place_lookup", m
+
+
+def test_no_dejye_is_a_number_request():
+    assert r("Zsm sir ka no dejye jo bihar dekh rahe hai")["intent"] == "call_request"
+
+
+def test_kaam_karne_is_job():
+    assert r("Ismein kam karne ke liye ladki ki avashyakta hai kya")["intent"] == "job"
+
+
+def test_can_i_sow_is_a_question():
+    assert r("Samer ke din me laga sakte hai?")["intent"] in ("question", "season")
+
+
+@pytest.mark.parametrize("msg", ["Holi", "Kya", "Sir", "Matlab", "Chahiy", "Hli", "Prass", "paras", "rate", "gehu ji"])
+def test_chat_words_are_not_towns(msg):
+    assert r(msg)["intent"] != "place", msg
+
+
+# ---------- corpus review round 2 ----------
+def test_pincode_survives_a_space_split_phone_number():
+    out = r("Ramesh Village Bajranggarh District Pratapgarh Rajasthan 312605 9649 265008", stage="pincode_pending")
+    assert out["pincode"] == "312605" and out["next"] == "dealers"
+
+
+def test_ten_digit_phone_next_to_pincode():
+    assert r("125001 9876543210")["pincode"] == "125001"
+
+
+@pytest.mark.parametrize("msg", ["Chhabda Rajasthan main dealership kiske pass hai",
+                                 "mujhe 3808 jowar ka बीज चाहिए है नज़दीकी दुकानदार का नंबर दीजिए",
+                                 "retailer kahan per hai"])
+def test_asking_who_sells_is_where_to_buy_not_trade(msg):
+    assert r(msg)["intent"] == "where_to_buy", msg
+
+
+def test_retailer_with_pincode_gets_dealers():
+    out = r("Bhopal 462038 4355 variety ka rate kya hai aur retailer kahan per hai")
+    assert out["next"] == "dealers" and out["pincode"] == "462038"
+
+
+def test_other_bot_sorry_message_gets_no_reply():
+    assert r("I'm sorry, I didn't understand that !")["next"] == "none"
+
+
+@pytest.mark.parametrize("msg", ["1kg chahiye", "2 packet chahiye", "5 किलो चाहिए", "10 bag"])
+def test_quantity_at_pincode_step_reasks_pincode(msg):
+    out = r(msg, stage="pincode_pending")
+    assert out["next"] == "ask_pincode" and out["intent"] == "quantity", msg
