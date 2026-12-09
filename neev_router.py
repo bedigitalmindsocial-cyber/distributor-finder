@@ -188,8 +188,7 @@ CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specif
     ("जौ", re.compile(r"(?<![a-z])(barley|barly)(?![a-z])|(?<![" + DEV + r"])जौ(?![" + DEV + r"])|^jau(\s+(ka|ke|ki|beej|bij|seed))?$"),
      ["2963"]),
     ("ग्वार", _kw(["guar", "gwar", "gavar", "gawar", "ग्वार", "गुवार"]), ["3322"]),
-    ("मूंग", re.compile(_kw(["moong", "moongi", "mung", "मूंग", "मूँग", "मूंगी", "ਮੂੰਗੀ", "ਮੂੰਗ"]).pattern +
-                       r"|(?<!\d)1400(?!\d)"), ["1401", "1402"]),  # 1400 = old moong ad code
+    ("मूंग", re.compile(_kw(["moong", "moongi", "mung", "मूंग", "मूँग", "मूंगी", "ਮੂੰਗੀ", "ਮੂੰਗ"]).pattern), ["1400", "1401", "1402"]),  # 1400 own card since 9 Dec 2026
     ("उड़द", _kw(["urad", "उड़द", "उड़द"]), ["2021"]),
     ("कपास", _kw(["kapas", "cotton", "narma", "कपास", "नरमा"]), ["1010"]),
 ]

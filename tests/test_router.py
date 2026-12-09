@@ -242,9 +242,16 @@ def test_endpoint(client):
 # ---------- corpus review fixes (9 Dec) ----------
 @pytest.mark.parametrize("msg", ["ਮੈਨੂੰ ਪੰਜਾਬ ਵਿੱਚ ਨੀਵ ਇੰਪਰੂਵਡ ਮੂੰਗੀ ਬੀਜ 1400 ਨਾਲ ਸਬੰਧਤ ਜਾਣਕਾਰੀ ਦਿਓ।",
                                  "मुझे उत्तर प्रदेश में नीव मूंग बीज 1400 के बारे में सारी जानकारी चाहिए।", "1400"])
-def test_old_moong_1400_ads_list_moong_seeds(msg):
+def test_moong_1400_is_now_its_own_card(msg):
+    """User 9 Dec 2026: 1400 is a live bot product (Dec-Mar menu), so its code opens its own card."""
     out = r(msg)
-    assert out["crop"] == "मूंग" and "1401" in out["reply_hi"] and "1402" in out["reply_hi"], msg
+    assert out["product_code"] == "1400" and out["next"] == "product_card", msg
+
+
+@pytest.mark.parametrize("msg", ["moong", "मूंग का बीज", "मूँग बीज चाहिए"])
+def test_moong_word_lists_all_three_moongs(msg):
+    out = r(msg)
+    assert out["crop"] == "मूंग" and all(c in out["reply_hi"] for c in ("1400", "1401", "1402")), msg
 
 
 def test_old_moong_1400_price_ad_is_price():
