@@ -47,7 +47,7 @@ def pretty_mobiles(ms):
     return ", ".join(pretty_mobile(m) for m in (ms or "").split(",") if m.strip())
 
 
-_MOBILE_PART = re.compile(r"[,\s]*(मोबाइल|मो\.?\s*[:-]|फ़ोन\s*[:-]|फोन\s*[:-]|mobile).*$", re.S | re.I)
+_MOBILE_PART = re.compile(r"[,\s]*(मोबाइल|मो\.?\s*[:-]|एम\s*[:.-]\s*(?=\d)|फ़ोन\s*[:-]|फोन\s*[:-]|mobile).*$", re.S | re.I)
 
 
 def hindi_address(details_hi):

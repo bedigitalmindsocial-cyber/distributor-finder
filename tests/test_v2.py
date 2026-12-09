@@ -186,3 +186,9 @@ def test_payload_carries_all_mobiles_and_hindi_address(client):
     d = client.get("/v2/dealers?pincode=125001").get_json()["dealers"][0]
     assert d["mobile"] == "9306401471" and d["mobiles"] == "9306401471"
     assert d["address_hi"] == "बस स्टैंड के पास, हिसार"
+
+
+def test_short_m_label_is_cut_from_address():
+    from neev_v2 import hindi_address
+    hi = "बालाजी कृषि स्टोर (बांदाहेड़ी)\nपता: बस स्टैंड के पास, बंदाहेड़ी, हिसार (हरियाणा), पिन कोड:125001, एम:93064 01471"
+    assert hindi_address(hi) == "बस स्टैंड के पास, बंदाहेड़ी, हिसार (हरियाणा), पिन कोड:125001"
