@@ -11,6 +11,7 @@ import difflib
 import gzip
 import os
 import re
+import unicodedata
 import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -118,13 +119,31 @@ def _best(keys, q):
     return [k for _r, k in sorted(scored, key=lambda x: (-x[0], x[1]))]
 
 
+# Words farmers add around a town name ("jila hathras", "chhatarpur mp") or send instead of one ("punjab").
+QUALIFIERS = {"up", "mp", "hp", "uttar", "pradesh", "madhya", "punjab", "haryana", "rajasthan", "gujarat", "bihar",
+              "jila", "zila", "jilla", "zilla", "district", "dist", "distt", "tehsil", "teh", "thana", "gaon", "gram",
+              "village", "vill", "vpo", "pind", "me", "mein", "m", "se", "ka", "ki", "ke", "hai", "ji", "mera",
+              "hamara", "pin", "code", "pincode"}
+# Near-spelling matches only for words this long: on 9 Dec "hello" matched the village "hellor" and a farmer
+# who said Hello got a Jalandhar dealer list ("rate", "haan", "kya", "bhai", "sahi" matched towns the same way).
+FUZZY_MIN_LEN = 6
+
+
+def _query_key(text):
+    """The farmer's text as a lookup key: no punctuation or emoji, no qualifier words."""
+    s = "".join(ch if unicodedata.category(ch)[0] not in "PS" else " " for ch in (text or ""))
+    words = [w for w in _key(s).split(" ") if w and w not in QUALIFIERS]
+    return " ".join(words)
+
+
 def resolve_place(text, limit=3):
     """Town, village (post office) or district name, English or Hindi -> up to `limit`
     candidates {label_hi, pincode, district, state}. Footprint states first; town and
     village names are searched in the six footprint states only."""
-    q = _key(text)
+    q = _query_key(text)
     if len(q) < 3:
         return []
+    fuzzy = len(q) >= FUZZY_MIN_LEN
     d = _load()
     def from_district(k):
         return [_candidate(d, d["hq"][cs], *cs) for cs in sorted(d["districts"][k]) if cs in d["hq"]]
@@ -138,10 +157,10 @@ def resolve_place(text, limit=3):
         out = from_district(q)
     if not out and q in d["offices"]:
         out = from_office(q)
-    if not out:
+    if not out and fuzzy:
         for k in _best(d["districts"], q)[:1]:
             out = from_district(k)
-    if not out:
+    if not out and fuzzy:
         for k in _best(d["offices"], q)[:1]:
             out = from_office(k)
     out.sort(key=lambda c: c["state"] not in FOOTPRINT)

@@ -160,3 +160,10 @@ def test_ambiguous_town_in_pincode_field_is_400(client):
 def test_digits_that_are_not_a_pincode_stay_bad_pincode(client):
     r = client.get("/v2/dealers?pincode=2224")
     assert r.status_code == 400 and r.get_json() == {"ok": False, "error": "bad_pincode"}
+
+
+def test_everyday_word_in_pincode_field_is_not_a_town(client):
+    # 9 Dec 2026, live: "Hello" typed to the bot came back as a Jalandhar dealer list
+    for w in ("Hello", "rate", "haan", "kya", "Punjab"):
+        r = client.get("/v2/dealers?pincode=" + w)
+        assert r.status_code == 400, w

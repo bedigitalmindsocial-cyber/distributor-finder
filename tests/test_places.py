@@ -1,3 +1,4 @@
+import pytest
 import places
 
 
@@ -91,3 +92,19 @@ def test_candidate_district_matches_its_pincode():
 def test_sub_office_with_district_suffix_is_found():
     assert places.resolve_place("kharar")
     assert places.resolve_place("uklana mandi")
+
+
+# 9 Dec 2026, live: the bot sends whatever the farmer typed to /v2/dealers?pincode=, and the fuzzy matcher read
+# "Hello" as a town (hellor) and sent a Jalandhar dealer list. Everyday words and bare state names must not match.
+@pytest.mark.parametrize("word", ["Hello", "hello", "rate", "haan", "kya", "bhai", "sahi", "hanji", "acha", "theek",
+                                  "punjab", "Punjab", "jila", "haryana", "rajasthan"])
+def test_everyday_words_and_state_names_are_not_towns(word):
+    assert places.resolve_place(word) == []
+
+
+@pytest.mark.parametrize("typed,district", [("jila hathras", "Hathras"), ("batala.", "Gurdaspur"),
+                                            ("chhatarpur mp", "Chhatarpur"), ("Muzffarnagar", "Muzaffarnagar"),
+                                            ("Abohar", "Fazilka"), ("hissar", "Hisar")])
+def test_real_town_replies_with_noise_still_resolve(typed, district):
+    c = places.resolve_place(typed)
+    assert c and c[0]["district"] == district, (typed, c)
