@@ -316,3 +316,19 @@ def test_other_bot_sorry_message_gets_no_reply():
 def test_quantity_at_pincode_step_reasks_pincode(msg):
     out = r(msg, stage="pincode_pending")
     assert out["next"] == "ask_pincode" and out["intent"] == "quantity", msg
+
+
+# ---------- selling line per seed (9 Dec: user found 3232/2772 lines weak) ----------
+@pytest.mark.parametrize("msg,line", [
+    ("sarso", "2772 सरसों: दाने झड़ने के प्रति सहनशील"),
+    ("sarso", "3232 पीली सरसों: तेल की मात्रा 41 से 42%"),
+    ("chara", "3808 चारा ज्वार: स्वादिष्ट और रसीला, हरे और साफ रहने वाली पत्तियाँ"),
+    ("barseem", "4547 बरसीम: 22% से ज्यादा प्रोटीन व पचने में आसान"),
+])
+def test_variety_list_uses_selling_line(msg, line):
+    assert line in r(msg)["reply_hi"], (msg, line)
+
+
+def test_no_list_line_is_just_seed_rate():
+    for m in ["sarso", "chara", "jowar", "barseem", "bajra", "makka", "gehu", "dhan", "moong"]:
+        assert "बीज दर" not in r(m)["reply_hi"], m

@@ -28,6 +28,8 @@ with open(os.path.join(_HERE, "data", "products_hi.json"), encoding="utf-8") as 
     PRODUCTS = json.load(f)
 with open(os.path.join(_HERE, "data", "menu_by_month.json"), encoding="utf-8") as f:
     MENU = {int(k): v for k, v in json.load(f).items()}
+with open(os.path.join(_HERE, "data", "pitch_hi.json"), encoding="utf-8") as f:
+    PITCH = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
 CODES = sorted(PRODUCTS)
 _IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 MONTH_HI = {1: "जनवरी", 2: "फ़रवरी", 3: "मार्च", 4: "अप्रैल", 5: "मई", 6: "जून", 7: "जुलाई", 8: "अगस्त",
@@ -307,7 +309,8 @@ def product_lines(codes):
     out = []
     for c in codes:
         p = PRODUCTS[c]
-        out.append("• " + p["title"] + (": " + p["feature"] if p["feature"] else ""))
+        line = PITCH.get(c) or p["feature"]
+        out.append("• " + p["title"] + (": " + line if line else ""))
     return "\n".join(out)
 
 
