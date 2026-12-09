@@ -12,8 +12,8 @@ from flask import Blueprint, jsonify, request
 NEEV_MAIN_MOBILE = "9719089000"
 FALLBACK_SO = {"name_hi": "नीव सीड्स", "mobile": NEEV_MAIN_MOBILE, "source": "fallback"}
 RATE_LINE = "रेट और स्टॉक के लिए डीलर से सीधे बात करें।"
-OUT_OF_AREA_MSG = ("आपके इलाके में अभी नीव सीड्स का डीलर नहीं है। "
-                   "हमारी टीम जल्द आपसे बात करेगी। नीव सीड्स: 97190 89000")
+OUT_OF_AREA_MSG = ("आपके इलाके में अभी नीव सीड्स का डीलर नहीं है।\n"
+                   "हमारी टीम जल्द आपसे बात करेगी।\n\nनीव सीड्स:\n📞 97190 89000")
 
 _IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
@@ -58,23 +58,32 @@ def hindi_address(details_hi):
     return _MOBILE_PART.sub("", text).strip(" ,.-")
 
 
+def bold_name(name):
+    """'एस.पी. सिंह एग्रो ट्रेडर्स (जटऊ)' -> '*एस.पी. सिंह एग्रो ट्रेडर्स* (जटऊ)': WhatsApp bold, town kept outside."""
+    m = re.fullmatch(r"(.+?)\s+(\([^()]*\))", (name or "").strip())
+    core, town = (m.group(1), " " + m.group(2)) if m else ((name or "").strip(), "")
+    return ("*" + core + "*" if core else "") + town
+
+
 def farmer_message(pin, dealers, so, place=""):
     if not dealers:
         return OUT_OF_AREA_MSG
     where = pin + (" (" + place + ")" if place else "")
     lines = ["आपके पिनकोड " + where + " के पास नीव सीड्स के डीलर:", ""]
     for i, d in enumerate(dealers, 1):
-        lines.append(str(i) + ". " + d["name"])
+        if i > 1:
+            lines.append("")
+        lines.append(str(i) + ". " + bold_name(d["name"]))
         if d.get("address_hi"):
             lines.append("   📍 " + d["address_hi"])
         if d.get("mobiles") or d.get("mobile"):
             lines.append("   📞 " + pretty_mobiles(d.get("mobiles") or d["mobile"]))
     if so.get("source") == "fallback":
-        lines += ["", "और मदद के लिए नीव सीड्स: 📞 " + pretty_mobile(so["mobile"])]
+        lines += ["", "और मदद के लिए नीव सीड्स:", "📞 " + pretty_mobile(so["mobile"])]
     else:
         lines += ["", "आपके इलाके के नीव सीड्स अफ़सर:",
                   "👤 " + so["name_hi"] + "  📞 " + pretty_mobile(so["mobile"])]
-    lines.append(RATE_LINE)
+    lines += ["", RATE_LINE]
     return "\n".join(lines)
 
 

@@ -339,3 +339,20 @@ def test_variety_list_uses_selling_line(msg, line):
 def test_no_list_line_is_just_seed_rate():
     for m in ["sarso", "chara", "jowar", "barseem", "bajra", "makka", "gehu", "dhan", "moong"]:
         assert "बीज दर" not in r(m)["reply_hi"], m
+
+
+def test_whatsapp_formatting_house_style():
+    """9 Dec 2026 formatting pass: at most one *bold* per reply, phone and links on their own 📞/🌐 line, no em dash."""
+    import re
+    import neev_router as r
+    texts = [r.WELCOME, r.PIN_WHY + "\n" + r.PIN_LINE, r.PRICE + "\n" + r.PIN_LINE, r.QUALITY + "\n" + r.PIN_SHORT,
+             r.CAREERS, r.TRADE, r.PIN_REMIND, r.PRICE_AT_PIN, r.OK_AT_PIN, r.PIN_WRONG, r.COMPLAINT, r.ORDER,
+             r.CALL, r.MEDIA, r.QUESTION, r.CROP_OTHER, r.THANKS, r.CROP_ASK,
+             r.variety_reply("मूंग", ["1400", "1401", "1402"]), r.season_reply(12)]
+    for t in texts:
+        assert t.count("*") <= 2 and t.count("*") % 2 == 0, t
+        assert "—" not in t
+        for line in t.splitlines():
+            if "97190 89000" in line or "https://" in line:
+                assert line.startswith(("📞 ", "🌐 ")), line
+    assert "👉 अपना *6 अंकों का पिनकोड*" in r.PIN_WHY + "\n" + r.PIN_LINE

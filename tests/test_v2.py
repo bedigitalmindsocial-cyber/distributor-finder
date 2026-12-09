@@ -57,7 +57,7 @@ def test_no_price_in_message(client):
 def test_message_lists_dealers_and_so(client):
     msg = client.get("/v2/dealers?pincode=125001").get_json()["message_hi"]
     assert "125001" in msg
-    assert "1. बालाजी कृषि स्टोर (बांदाहेड़ी)" in msg
+    assert "1. *बालाजी कृषि स्टोर* (बांदाहेड़ी)" in msg
     assert "93064 01471" in msg
     assert "नीव सीड्स" in msg and "नींव" not in msg
 
@@ -76,7 +76,7 @@ def test_wa_unchanged(client):
 def test_fallback_so_not_called_officer(client):
     msg = client.get("/v2/dealers?pincode=125001").get_json()["message_hi"]
     assert "अफ़सर" not in msg
-    assert "और मदद के लिए नीव सीड्स: 📞 97190 89000" in msg
+    assert "और मदद के लिए नीव सीड्स:\n📞 97190 89000" in msg
 
 
 def test_flat_fields_for_botspace(client, monkeypatch):
@@ -192,3 +192,14 @@ def test_short_m_label_is_cut_from_address():
     from neev_v2 import hindi_address
     hi = "बालाजी कृषि स्टोर (बांदाहेड़ी)\nपता: बस स्टैंड के पास, बंदाहेड़ी, हिसार (हरियाणा), पिन कोड:125001, एम:93064 01471"
     assert hindi_address(hi) == "बस स्टैंड के पास, बंदाहेड़ी, हिसार (हरियाणा), पिन कोड:125001"
+
+
+def test_dealer_names_bold_and_blocks_spaced():
+    from neev_v2 import farmer_message
+    ds = [{"name": "एस.पी. सिंह एग्रो ट्रेडर्स (जटऊ)", "address_hi": "नारखी रोड", "mobiles": "7505821866"},
+          {"name": "भारत बीज केंद्र", "address_hi": "", "mobiles": "9812341306"}]
+    msg = farmer_message("283203", ds, {"source": "fallback", "mobile": "9719089000"})
+    assert "1. *एस.पी. सिंह एग्रो ट्रेडर्स* (जटऊ)" in msg
+    assert "2. *भारत बीज केंद्र*" in msg
+    assert "75058 21866\n\n2." in msg
+    assert "और मदद के लिए नीव सीड्स:\n📞 97190 89000\n\nरेट और स्टॉक" in msg
