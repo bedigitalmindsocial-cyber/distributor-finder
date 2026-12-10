@@ -30,6 +30,8 @@ with open(os.path.join(_HERE, "data", "menu_by_month.json"), encoding="utf-8") a
     MENU = {int(k): v for k, v in json.load(f).items()}
 with open(os.path.join(_HERE, "data", "pitch_hi.json"), encoding="utf-8") as f:
     PITCH = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+with open(os.path.join(_HERE, "data", "catalog_extra_hi.json"), encoding="utf-8") as f:
+    EXTRA = {k: v for k, v in json.load(f).items() if not k.startswith("_")}  # seeds with no bot card yet
 CODES = sorted(PRODUCTS)
 _IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 MONTH_HI = {1: "जनवरी", 2: "फ़रवरी", 3: "मार्च", 4: "अप्रैल", 5: "मई", 6: "जून", 7: "जुलाई", 8: "अगस्त",
@@ -69,7 +71,10 @@ ORDER = ("ऑर्डर, पेमेंट और डिलीवरी क�
 CALL = ("नीव सीड्स से बात करने के लिए इसी नंबर पर फ़ोन करें जी:\n📞 " + NEEV_PHONE + "\n\n"
         "पास के नीव सीड्स डीलर का नंबर चाहिए तो\n" + PIN_LINE_PLAIN)
 MEDIA = "आपकी फ़ोटो या वीडियो मिल गई जी, धन्यवाद।\nहमारी टीम इसे देखेगी।\n\n" + PIN_SHORT
-QUESTION = "किस बीज के बारे में पूछ रहे हैं जी?\n👉 *बीज का कोड* लिखें (जैसे 4357) या नीचे से फ़सल चुनें।"
+QUESTION = "किस बीज के बारे में पूछ रहे हैं जी?\n👉 नीचे से अपनी *फ़सल* चुनें, या बीज का कोड पता हो तो लिखें (जैसे 4357)।"
+FARM_Q = ("बीज दर और बुवाई का समय हर फ़सल और किस्म का अलग होता है जी।\n\n"
+          "👉 नीचे से अपनी *फ़सल* चुनें, उस फ़सल के बीज की पूरी जानकारी भेजेंगे।")
+DEALER_RATE = "रेट और स्टॉक आपके पास का डीलर बताएगा।"
 CROP_OTHER = "इस फ़सल का बीज अभी नीव सीड्स की लिस्ट में नहीं है जी।\nनीचे इस महीने के बीज देखें।"
 THANKS = "धन्यवाद जी 🙏\nकोई और सवाल हो तो यहीं लिख दें।"
 CROP_ASK = "किस फ़सल का बीज देख रहे हैं जी?\nनीचे से चुनें।"
@@ -170,6 +175,20 @@ QTY_RE = re.compile(r"\d+\s*(kg|kilo|किलो|packet|pkt|packat|पैके
 SPACE_JUNK = re.compile(r"[\s.,!?।'\"*~_\-:;()\[\]]+")
 
 CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specific first
+    ("भिंडी", _kw(["bhindi", "bhendi", "bhindy", "okra", "भिंडी", "भिण्डी"]), ["6500", "6505"]),
+    ("खीरा", _kw(["kheera", "khira", "kheere", "cucumber", "खीरा", "खीरे"]), ["5959"]),
+    ("लौकी", _kw(["lauki", "louki", "ghiya", "ghia", "bottle gourd", "लौकी", "घिया"]), ["6111"]),
+    ("तोरी", _kw(["tori", "torai", "turai", "tauri", "sponge gourd", "तोरी", "तौरी", "तुरई", "तोरई"]), ["6365"]),
+    ("कद्दू", _kw(["kaddu", "kadu", "pumpkin", "sitafal", "कद्दू", "सीताफल"]), ["6606"]),
+    ("तरबूज", _kw(["tarbuj", "tarbooj", "tarbooz", "tarbuz", "watermelon", "तरबूज"]), ["6990"]),
+    ("मूली", _kw(["mooli", "muli", "radish", "मूली"]), ["4220", "4240"]),
+    ("गाजर", _kw(["gajar", "gajjar", "carrot", "गाजर"]), ["7200"]),
+    ("पालक", _kw(["palak", "spinach", "पालक"]), ["7700"]),
+    ("धनिया", _kw(["dhaniya", "dhania", "dhaniyan", "coriander", "धनिया"]), ["9110"]),
+    ("मटर", _kw(["matar", "mattar", "matter", "peas", "मटर"]), ["8501"]),
+    ("प्याज", _kw(["pyaj", "pyaz", "piyaj", "piyaz", "onion", "प्याज"]), ["8448"]),
+    ("सब्ज़ी", _kw(["sabji", "sabzi", "sabjiyan", "vegetable", "vegetables", "सब्जी", "सब्ज़ी", "सब्जियों"]),
+     ["6500", "5959", "6111", "6365", "6606", "6990", "4220", "7200", "7700", "9110", "8501", "8448"]),
     ("राई घास", _kw(["rye grass", "ryegrass", "राई घास"]), ["5252"]),
     ("चिकरी", _kw(["chicory", "chikri", "kasni", "चिकरी", "कासनी"]), ["3942"]),
     ("तोरिया", _kw(["toria", "तोरिया"]), ["3101"]),
@@ -182,7 +201,7 @@ CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specif
     ("सरसों", _kw(["sarso", "sarson", "sarsho", "sarsoo", "serso", "sarsa", "mustard", "mustred", "सरसों", "सरसो",
                   "सरसौं", "ਸਰ੍ਹੋਂ"]), ["2772", "3232", "3101"]),
     ("धान", _kw(["dhan", "dhaan", "paddy", "padey", "rice", "basmati", "jiri", "धान", "बासमती", "ਝੋਨਾ", "ਪਰਮਲ"]),
-     ["1747", "2424"]),
+     ["1747", "2424", "PB-1121", "PB-1509", "PB-1692", "PB-1718", "PB-1401", "PB-1885", "PB-1886", "PR-114", "PR-126"]),
     ("बाजरा", _kw(["bajra", "bajara", "bajre", "bajro", "bajri", "pearl millet", "बाजरा", "बाजरे", "ਬਾਜਰਾ"]),
      ["2511", "2571", "4751"]),
     ("मक्का", _kw(["makka", "makki", "makai", "maize", "corn", "मक्का", "मक्की", "मकई"]), ["2224", "2222", "3414"]),
@@ -194,11 +213,10 @@ CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specif
     ("कपास", _kw(["kapas", "cotton", "narma", "कपास", "नरमा"]), ["1010"]),
 ]
 CROP_OTHER_RE = _kw(["aloo", "alu", "potato", "आलू", "chana", "चना", "soyabean", "soybean", "सोयाबीन", "ganna",
-                     "गन्ना", "sabji", "vegetable", "सब्जी", "tamatar", "टमाटर", "pyaj", "प्याज", "mirch", "मिर्च",
-                     "dhaniya", "धनिया", "arhar", "अरहर", "matar", "मटर", "masoor", "मसूर", "mungfali", "मूंगफली",
-                     "bhindi", "भिंडी", "kheera", "खीरा", "lauki", "लौकी"])
-PADDY_NAMES = re.compile(r"(pusa|पूसा|pb|basmati|बासमती|dhan|dhaan|धान|paddy|pr)\W*\d{3,4}|\d{3,4}\W*(dhan|धान|basmati|बासमती)")
-NOT_A_CODE_AFTER = re.compile(r"^\s*(se|me|mein|में|से|tak|तक|r(?![a-z])|rs|rupay|rupaye|रु|₹|/-|ka\s*saal)")
+                     "गन्ना", "tamatar", "टमाटर", "mirch", "मिर्च", "arhar", "अरहर", "masoor", "मसूर", "mungfali",
+                     "मूंगफली"])
+PADDY_NAMES = re.compile(r"(pusa|पूसा|pb|basmati|बासमती|dhan|dhaan|daan|धान|paddy|pr)\W*\d{3,4}|\d{3,4}\W*(dhan|dhaan|daan|धान|basmati|बासमती)")
+NOT_A_CODE_AFTER = re.compile(r"^\s*((se|me|mein|tak|rs|rupay|rupaye)(?![a-z])|में|से|तक|r(?![a-z])|रु|₹|/-|ka\s*saal)")
 NOT_A_CODE_BEFORE = re.compile(r"(साल|saal|year|sal|₹|rs\.?|/|-|\.)\s*$")
 
 
@@ -234,6 +252,46 @@ def find_code(s):
             if best is None or m.start() < best[0]:
                 best = (m.start(), c)
     return best[1] if best else ""
+
+
+EXTRA_NUM = {re.sub(r"^(PB|PR)-", "", k): k for k in EXTRA if k[0].isdigit() or k[:3] in ("PB-", "PR-")}
+EXTRA_NAMES = re.compile(r"(?<![a-z])kent(?![a-z])|कैंट|केंट")
+
+
+def find_extra_code(s):
+    """A Neev seed with no bot card yet (catalogue code). PR-114/126 need 'pr'; 1401 alone stays moong."""
+    if EXTRA_NAMES.search(s):
+        return "KENT"
+    best = None
+    for num, sku in EXTRA_NUM.items():
+        rx = (r"(?<![a-z])(pr|पीआर)\W*" if sku.startswith("PR-") else r"(?<!\d)") + num + r"(?!\d)"
+        for m in re.finditer(rx, s):
+            before = re.sub(r"(pb|pr|पीबी)\s*-\s*$", "", s[:m.start()])  # "PB-1509" is the code, not a range
+            if NOT_A_CODE_AFTER.search(s[m.end():]) or NOT_A_CODE_BEFORE.search(before):
+                continue
+            if sku == "PB-1401" and not PADDY_NAMES.search(s):
+                continue
+            if best is None or m.start() < best[0]:
+                best = (m.start(), sku)
+    return best[1] if best else ""
+
+
+def extra_reply(sku):
+    p = EXTRA[sku]
+    lines = ["*नीव सीड्स " + p["title"] + "*", ""] + ["✅ " + u for u in p["usps"]]
+    if p.get("link"):
+        lines += ["", "पूरी जानकारी:", "🌐 " + p["link"]]
+    return "\n".join(lines + ["", DEALER_RATE, "", PIN_LINE_PLAIN])  # one bold: the seed name
+
+
+FARM_Q_RE = re.compile(r"kitn[ae]\s*(beej|bij|seed|dal|daal|kilo|kg)|(beej|bij|seed)\s*(dar|rate)|बीज\s*दर|कितना\s*बीज|"
+                       r"कितने\s*किलो|कितना\s*(डाल|डले)|per\s*acre|प्रति\s*एकड़|एकड़\s*में\s*कितना|"
+                       r"kab\s*(boye|boe|boyen|bona|bote|lagaye|lagayen|lagana|bijai|buwai)|sowing\s*time|"
+                       r"(buwai|buai|bijai|bowai)\s*(ka|ki)\s*(time|samay)|बुवाई\s*कब|बिजाई\s*कब|कब\s*(बोएं|बोये|बोना|लगाएं)")
+WHICH_RE = re.compile(r"(konsa|konsi|kaunsa|kaunsi|kon\s*sa|kon\s*si|kaun\s*sa|kaun\s*si|कौन\s*सा|कौनसा|कौन\s*सी|कौनसी)"
+                      r"\s*(beej|bij|seed|variety|verity|veraity|kism|किस्म|वैरायटी|वेराइटी|बीज)|"
+                      r"(beej|bij|seed|variety|किस्म|वैरायटी|बीज)\s*(konsa|konsi|kaunsa|kaunsi|कौन\s*सा|कौनसा|कौन\s*सी|कौनसी)|"
+                      r"sabse\s*(achh?a|achh?i|badhiya|best)\s*(beej|bij|seed|variety)|best\s*(seed|variety)|सबसे\s*अच्छ")
 
 
 def find_crop(s):
@@ -308,6 +366,9 @@ def season_codes(month):
 def product_lines(codes):
     out = []
     for c in codes:
+        if c in EXTRA:
+            out.append("• " + EXTRA[c]["title"] + (": " + EXTRA[c]["usps"][0] if EXTRA[c]["usps"] else ""))
+            continue
         p = PRODUCTS[c]
         line = PITCH.get(c) or p["feature"]
         out.append("• " + p["title"] + (": " + line if line else ""))
@@ -330,6 +391,13 @@ def season_reply(month):
 def _out(intent, reply="", nxt="none", code="", crop="", pin="", buttons=None):
     return {"intent": intent, "reply_hi": reply, "next": nxt, "product_code": code, "crop": crop,
             "pincode": pin, "buttons": buttons or [], "old_flow": ""}
+
+
+def _info(sku, crop=""):
+    crop = crop or ("धान" if sku[:3] in ("PB-", "PR-") else "")
+    out = _out("product_info", extra_reply(sku), "ask_pincode", crop=crop)
+    out["info_code"] = sku
+    return out
 
 
 def route(msg, stage="", month=None, **_):
@@ -362,6 +430,9 @@ def _route(s, pending, month):
         return _out("pincode_wrong", PIN_WRONG, "ask_pincode")
     price = bool(PRICE_KW.search(s)) and not PRICE_TRAP.search(s)
     where = bool(WHERE.search(s) or ASKS_WHO_SELLS.search(s)) and "pata nahi" not in s and "पता नहीं" not in s
+    extra = "" if code else find_extra_code(s)
+    if extra and not price and not where:
+        return _info(extra)
     if code:
         if price:
             return _out("price", PRICE_AT_PIN if pending else PRICE + "\n" + PIN_LINE, "ask_pincode", code=code)
@@ -385,8 +456,14 @@ def _route(s, pending, month):
         if codes == "forage":
             codes = forage_codes(month) or ["3808"]
         if len(codes) == 1:
+            if codes[0] in EXTRA:
+                return _info(codes[0], crop)
             return _out("crop", "", "product_card", code=codes[0], crop=crop)
         return _out("crop", variety_reply(crop, codes), "variety_list", crop=crop)
+    if FARM_Q_RE.search(s):
+        return _out("farm_question", FARM_Q, "crop_menu")
+    if WHICH_RE.search(s):  # "which seed is best?" with no crop: this month's sowing list, like SEASON_RE
+        return _out("season", season_reply(month), "ask_pincode")
     if CROP_OTHER_RE.search(s):
         return _out("crop_other", CROP_OTHER, "crop_menu")
     if QUESTION_KW.search(s):

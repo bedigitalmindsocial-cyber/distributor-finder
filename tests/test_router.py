@@ -356,3 +356,68 @@ def test_whatsapp_formatting_house_style():
             if "97190 89000" in line or "https://" in line:
                 assert line.startswith(("📞 ", "🌐 ")), line
     assert "👉 अपना *6 अंकों का पिनकोड*" in r.PIN_WHY + "\n" + r.PIN_LINE
+
+
+# ---------- 10 Dec 2026: farmers ask by crop and need, not by code ----------
+@pytest.mark.parametrize("msg,code", [("3808 seeds", "3808"), ("4355 seed", "4355"), ("2224 seeds chahiye", "2224")])
+def test_code_followed_by_seeds_is_a_code(msg, code):
+    out = r(msg)
+    assert out["product_code"] == code and out["next"] == "product_card", msg
+
+
+@pytest.mark.parametrize("msg,sku", [
+    ("1509", "PB-1509"), ("1718 daan", "PB-1718"), ("pusa 1121", "PB-1121"), ("1692", "PB-1692"),
+    ("मुझे नीव सीड्स पूसा 1718 का डिजिटल ब्रोशर भेजें।", "PB-1718"), ("pr 126", "PR-126"),
+    ("एक एकड़ में कितना 4220 बीज लगेगा?", "4220"), ("नीव 7200 गाजर बीज दूसरों से बेहतर क्यों है?", "7200"),
+    ("2551", "2551"), ("pusa 1401 dhan", "PB-1401"), ("kent jai", "KENT"), ("PB-1509", "PB-1509"),
+])
+def test_every_catalogue_code_gets_its_details(msg, sku):
+    out = r(msg)
+    assert out["intent"] == "product_info" and out["info_code"] == sku, (msg, out["intent"])
+    assert out["next"] == "ask_pincode"
+    reply = out["reply_hi"]
+    assert reply.count("*") == 2 and "पिनकोड" in reply and "₹" not in reply
+    assert "✅" in reply
+
+
+def test_bare_1401_is_still_moong():
+    assert r("1401")["product_code"] == "1401"
+
+
+@pytest.mark.parametrize("msg,codes", [("bhindi ka beej", ["6500", "6505"]), ("mooli", ["4220", "4240"]),
+                                       ("lauki ka beej", ["6111"]), ("matar beej", ["8501"])])
+def test_neev_vegetables_are_not_told_no_seed(msg, codes):
+    out = r(msg)
+    assert out["intent"] in ("crop", "product_info"), msg
+    for c in codes:
+        assert c in out["reply_hi"] or out.get("info_code") == c
+
+
+def test_sabji_lists_neev_vegetable_seeds():
+    out = r("सब्जी के बीज")
+    assert out["next"] == "variety_list" and "6500" in out["reply_hi"] and "8448" in out["reply_hi"]
+
+
+def test_paddy_list_names_the_pusa_varieties_too():
+    reply = r("paddy ka seed konsa hai")["reply_hi"]
+    for c in ("1747", "2424", "1121", "1509", "1718"):
+        assert c in reply
+
+
+@pytest.mark.parametrize("msg", ["kitna dale", "ek acre me kitna beej dale", "beej dar kya hai", "kitne kilo ekad bona hai",
+                                 "kab boye", "sowing time"])
+def test_seed_rate_without_crop_asks_for_the_crop(msg):
+    out = r(msg)
+    assert out["intent"] == "farm_question" and out["next"] == "crop_menu", (msg, out["intent"])
+    assert "फ़सल" in out["reply_hi"]
+
+
+@pytest.mark.parametrize("msg", ["sabse achhi variety konsi hai", "konsi variety acchi hai", "konsa beej lagaye"])
+def test_which_seed_without_crop_gets_this_months_list(msg):
+    out = r(msg)
+    assert out["intent"] == "season" and "👉" in out["reply_hi"], msg
+
+
+def test_seed_rate_with_crop_lists_that_crops_seeds():
+    out = r("gehu ka kitna beej dalna hai")
+    assert out["next"] == "variety_list" and "4355" in out["reply_hi"]
