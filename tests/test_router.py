@@ -413,11 +413,101 @@ def test_seed_rate_without_crop_asks_for_the_crop(msg):
 
 
 @pytest.mark.parametrize("msg", ["sabse achhi variety konsi hai", "konsi variety acchi hai", "konsa beej lagaye"])
-def test_which_seed_without_crop_gets_this_months_list(msg):
+def test_which_seed_without_crop_gets_months_list_or_crop_menu(msg):
     out = r(msg)
-    assert out["intent"] == "season" and "👉" in out["reply_hi"], msg
+    assert out["intent"] in ("season", "question") and "👉" in out["reply_hi"], msg
 
 
 def test_seed_rate_with_crop_lists_that_crops_seeds():
     out = r("gehu ka kitna beej dalna hai")
     assert out["next"] == "variety_list" and "4355" in out["reply_hi"]
+
+
+# ---------- review of 2a6a77c: each case a farmer would hit ----------
+@pytest.mark.parametrize("msg,sku", [("1509 में कितना बीज डालें", "PB-1509"), ("1509 me kitna beej dale", "PB-1509"),
+                                     ("1121 me kya khasiyat hai", "PB-1121"), ("1692 me", "PB-1692"),
+                                     ("p r 126 दो नंबर पानी में होता है क्या", "PR-126"), ("पी आर 126", "PR-126"),
+                                     ("p.r.126", "PR-126"), ("pusa-1509", "PB-1509"), ("pusa no. 1509", "PB-1509"),
+                                     ("basmati-1121", "PB-1121")])
+def test_variety_survives_postpositions_and_spacing(msg, sku):
+    out = r(msg)
+    assert out.get("info_code") == sku, (msg, out["intent"])
+
+
+def test_main_code_with_postposition_is_still_a_code():
+    assert r("4355 me kya khasiyat hai sir")["product_code"] == "4355"
+
+
+@pytest.mark.parametrize("msg", ["2024 me gehu boya tha", "2021 se kheti kar raha hu"])
+def test_years_with_postposition_are_not_codes(msg):
+    out = r(msg)
+    assert out["product_code"] in ("", None) and not out.get("info_code"), msg
+
+
+@pytest.mark.parametrize("msg", ["ਝੋਨਾ 1401", "1401 muchal", "dan 1401", "1718 1121 1692 1401 ye verity chaiye h ji",
+                                 "ਪੂਸਾ ਬਾਸਮਤੀ 1401 ਦੀ ਕੀਮਤ ਕੀ ਹੈ?"])
+def test_1401_in_paddy_context_is_never_moong(msg):
+    assert r(msg)["product_code"] != "1401", msg
+
+
+@pytest.mark.parametrize("msg", ["मैं अंबाला कैंट से हूँ गेहूं का बीज चाहिए", "अंबाला कैंट"])
+def test_cantt_place_name_is_not_kent_oats(msg):
+    assert r(msg).get("info_code") != "KENT", msg
+
+
+def test_kent_oats_still_found():
+    assert r("केंट ओट").get("info_code") == "KENT" and r("kent").get("info_code") == "KENT"
+
+
+@pytest.mark.parametrize("msg", ["mujhe 6500 rupees ka nuksan hua", "maine 7700 rupiye diye", "4220 rupee",
+                                 "6500 ka nuksan ho gaya", "7200 ka bill"])
+def test_money_numbers_are_not_seed_cards(msg):
+    assert r(msg).get("info_code") is None, msg
+
+
+def test_call_and_quality_about_catalogue_seed_keep_their_answers():
+    assert r("1121 call karo")["intent"] == "call_request"
+    assert r("1121 asli hai kya")["intent"] == "seed_quality"
+
+
+@pytest.mark.parametrize("msg,crop", [("abhi matar boya he ab ospe gehu lagy ge 25 nambar tk", "गेहूं"),
+                                      ("गेहूं सरसों मटर", "गेहूं"), ("बाजरा, प्याज़", "बाजरा")])
+def test_field_crop_beats_vegetable_word(msg, crop):
+    assert r(msg)["crop"] == crop, msg
+
+
+@pytest.mark.parametrize("msg", ["koi matter nahi", "kya matter hai sir", "mera naam palak hai", "palak sharma"])
+def test_names_and_english_words_are_not_vegetables(msg):
+    out = r(msg)
+    assert out.get("info_code") is None and out["crop"] == "", msg
+
+
+def test_palak_seed_still_found():
+    assert r("palak ka beej").get("info_code") == "7700" and r("पालक").get("info_code") == "7700"
+
+
+@pytest.mark.parametrize("msg", ["kitne kg ki packing he", "इसकी पैकिंग कितने किलो की है",
+                                 "1 एकड़ में कितना क्विंटल निकलता है", "प्रति एकड़ उत्पादन कितना है"])
+def test_yield_and_packing_are_not_seed_rate(msg):
+    assert r(msg)["intent"] != "farm_question", msg
+
+
+@pytest.mark.parametrize("msg", ["aloo kab boye", "chana kitna beej dale", "tamatar ka kaunsa beej",
+                                 "सोयाबीन का अच्छा बीज कौनसा है"])
+def test_crop_neev_does_not_sell_gets_honest_answer(msg):
+    assert r(msg)["intent"] == "crop_other", msg
+
+
+def test_which_seed_with_misspelt_crop_keeps_crop_menu():
+    out = r("बाजार का बीज कौन सा है")
+    assert out["next"] == "crop_menu"
+    assert r("बाजरी का बीज कौन सा अच्छा है")["crop"] == "बाजरा"
+
+
+def test_catalogue_text_is_clean_hindi():
+    import re as _re
+    for k, p in R.EXTRA.items():
+        text = R.extra_reply(k)
+        assert not _re.search(r"[A-Za-z]", text.replace(p.get("link", ""), "").replace(k, "")), k
+        for bad in ("रहित", "हर क्षेत्र", "सबसे", "बारा", "अवधी", "शिराय", "छलली", "प्रस्तावित"):
+            assert bad not in text, (k, bad)

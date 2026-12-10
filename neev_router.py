@@ -175,20 +175,6 @@ QTY_RE = re.compile(r"\d+\s*(kg|kilo|किलो|packet|pkt|packat|पैके
 SPACE_JUNK = re.compile(r"[\s.,!?।'\"*~_\-:;()\[\]]+")
 
 CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specific first
-    ("भिंडी", _kw(["bhindi", "bhendi", "bhindy", "okra", "भिंडी", "भिण्डी"]), ["6500", "6505"]),
-    ("खीरा", _kw(["kheera", "khira", "kheere", "cucumber", "खीरा", "खीरे"]), ["5959"]),
-    ("लौकी", _kw(["lauki", "louki", "ghiya", "ghia", "bottle gourd", "लौकी", "घिया"]), ["6111"]),
-    ("तोरी", _kw(["tori", "torai", "turai", "tauri", "sponge gourd", "तोरी", "तौरी", "तुरई", "तोरई"]), ["6365"]),
-    ("कद्दू", _kw(["kaddu", "kadu", "pumpkin", "sitafal", "कद्दू", "सीताफल"]), ["6606"]),
-    ("तरबूज", _kw(["tarbuj", "tarbooj", "tarbooz", "tarbuz", "watermelon", "तरबूज"]), ["6990"]),
-    ("मूली", _kw(["mooli", "muli", "radish", "मूली"]), ["4220", "4240"]),
-    ("गाजर", _kw(["gajar", "gajjar", "carrot", "गाजर"]), ["7200"]),
-    ("पालक", _kw(["palak", "spinach", "पालक"]), ["7700"]),
-    ("धनिया", _kw(["dhaniya", "dhania", "dhaniyan", "coriander", "धनिया"]), ["9110"]),
-    ("मटर", _kw(["matar", "mattar", "matter", "peas", "मटर"]), ["8501"]),
-    ("प्याज", _kw(["pyaj", "pyaz", "piyaj", "piyaz", "onion", "प्याज"]), ["8448"]),
-    ("सब्ज़ी", _kw(["sabji", "sabzi", "sabjiyan", "vegetable", "vegetables", "सब्जी", "सब्ज़ी", "सब्जियों"]),
-     ["6500", "5959", "6111", "6365", "6606", "6990", "4220", "7200", "7700", "9110", "8501", "8448"]),
     ("राई घास", _kw(["rye grass", "ryegrass", "राई घास"]), ["5252"]),
     ("चिकरी", _kw(["chicory", "chikri", "kasni", "चिकरी", "कासनी"]), ["3942"]),
     ("तोरिया", _kw(["toria", "तोरिया"]), ["3101"]),
@@ -202,7 +188,7 @@ CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specif
                   "सरसौं", "ਸਰ੍ਹੋਂ"]), ["2772", "3232", "3101"]),
     ("धान", _kw(["dhan", "dhaan", "paddy", "padey", "rice", "basmati", "jiri", "धान", "बासमती", "ਝੋਨਾ", "ਪਰਮਲ"]),
      ["1747", "2424", "PB-1121", "PB-1509", "PB-1692", "PB-1718", "PB-1401", "PB-1885", "PB-1886", "PR-114", "PR-126"]),
-    ("बाजरा", _kw(["bajra", "bajara", "bajre", "bajro", "bajri", "pearl millet", "बाजरा", "बाजरे", "ਬਾਜਰਾ"]),
+    ("बाजरा", _kw(["bajra", "bajara", "bajre", "bajro", "bajri", "pearl millet", "बाजरा", "बाजरे", "बाजरी", "ਬਾਜਰਾ"]),
      ["2511", "2571", "4751"]),
     ("मक्का", _kw(["makka", "makki", "makai", "maize", "corn", "मक्का", "मक्की", "मकई"]), ["2224", "2222", "3414"]),
     ("जौ", re.compile(r"(?<![a-z])(barley|barly)(?![a-z])|(?<![" + DEV + r"])जौ(?![" + DEV + r"])|^jau(\s+(ka|ke|ki|beej|bij|seed))?$"),
@@ -211,12 +197,33 @@ CROPS = [  # (crop_hi, regex, codes or "forage", single?)  order matters: specif
     ("मूंग", re.compile(_kw(["moong", "moongi", "mung", "मूंग", "मूँग", "मूंगी", "ਮੂੰਗੀ", "ਮੂੰਗ"]).pattern), ["1400", "1401", "1402"]),  # 1400 own card since 9 Dec 2026
     ("उड़द", _kw(["urad", "उड़द", "उड़द"]), ["2021"]),
     ("कपास", _kw(["kapas", "cotton", "narma", "कपास", "नरमा"]), ["1010"]),
+    # Neev vegetables (10 Dec 2026): after the field crops, so "matar boya, ab gehu" stays wheat
+    ("भिंडी", _kw(["bhindi", "bhendi", "bhindy", "okra", "भिंडी", "भिण्डी"]), ["6500", "6505"]),
+    ("खीरा", _kw(["kheera", "khira", "kheere", "cucumber", "खीरा", "खीरे"]), ["5959"]),
+    ("लौकी", _kw(["lauki", "louki", "ghiya", "ghia", "bottle gourd", "लौकी", "घिया"]), ["6111"]),
+    ("तोरी", _kw(["tori", "torai", "turai", "tauri", "sponge gourd", "तोरी", "तौरी", "तुरई", "तोरई"]), ["6365"]),
+    ("कद्दू", _kw(["kaddu", "kadu", "pumpkin", "sitafal", "कद्दू", "सीताफल"]), ["6606"]),
+    ("तरबूज", _kw(["tarbuj", "tarbooj", "tarbooz", "tarbuz", "watermelon", "तरबूज"]), ["6990"]),
+    ("मूली", _kw(["mooli", "muli", "radish", "मूली"]), ["4220", "4240"]),
+    ("गाजर", _kw(["gajar", "gajjar", "carrot", "गाजर"]), ["7200"]),
+    ("पालक", re.compile(r"^(palak|पालक)$|(palak|पालक)\s*(ka|ki|ke|का|की|के)?\s*(beej|bij|seed|बीज|kheti|खेती)|spinach"),
+     ["7700"]),  # Palak is also a name
+    ("धनिया", _kw(["dhaniya", "dhania", "dhaniyan", "coriander", "धनिया"]), ["9110"]),
+    ("मटर", _kw(["matar", "mattar", "peas", "मटर"]), ["8501"]),
+    ("प्याज", _kw(["pyaj", "pyaz", "piyaj", "piyaz", "onion", "प्याज"]), ["8448"]),
+    ("सब्ज़ी", _kw(["sabji", "sabzi", "sabjiyan", "vegetable", "vegetables", "सब्जी", "सब्ज़ी", "सब्जियों"]),
+     ["6500", "5959", "6111", "6365", "6606", "6990", "4220", "7200", "7700", "9110", "8501", "8448"]),
 ]
 CROP_OTHER_RE = _kw(["aloo", "alu", "potato", "आलू", "chana", "चना", "soyabean", "soybean", "सोयाबीन", "ganna",
                      "गन्ना", "tamatar", "टमाटर", "mirch", "मिर्च", "arhar", "अरहर", "masoor", "मसूर", "mungfali",
                      "मूंगफली"])
 PADDY_NAMES = re.compile(r"(pusa|पूसा|pb|basmati|बासमती|dhan|dhaan|daan|धान|paddy|pr)\W*\d{3,4}|\d{3,4}\W*(dhan|dhaan|daan|धान|basmati|बासमती)")
-NOT_A_CODE_AFTER = re.compile(r"^\s*((se|me|mein|tak|rs|rupay|rupaye)(?![a-z])|में|से|तक|r(?![a-z])|रु|₹|/-|ka\s*saal)")
+NOT_A_CODE_AFTER = re.compile(r"^\s*((rs|rupay|rupaye|rupee|rupees|rupiye|rupye|rupya|rupaiya)(?![a-z])|r(?![a-z])|रु|₹|/-|ka\s*saal)")
+YEAR_AFTER = re.compile(r"^\s*((se|me|mein|tak)(?![a-z])|में|से|तक)")  # "2024 me": a year, only for 19xx/20xx numbers
+MONEY_RE = re.compile(r"rupe|rupi|rupy|rupa|रुप|₹|(?<![a-z])rs(?![a-z])|nuksa|नुकसा|(?<![a-z])bill(?![a-z])|बिल(?![\u0900-\u097f])|"
+                      r"payment|paise|pese|पैसे|diye(?![a-z])|दिए|दिये")
+PADDY_CTX = re.compile(r"ਪੂਸਾ|ਝੋਨਾ|ਬਾਸਮਤੀ|(?<![a-z])(dan|muchal|mushal|muchhal)(?![a-z])|मुच्छल|मुछल|"
+                       r"(?<!\d)(1121|1509|1692|1718|1885|1886)(?!\d)")
 NOT_A_CODE_BEFORE = re.compile(r"(साल|saal|year|sal|₹|rs\.?|/|-|\.)\s*$")
 
 
@@ -239,15 +246,23 @@ def find_pincode(s):
     return runs[0] if len(set(runs)) == 1 else ""
 
 
+def _year(num, after):
+    return bool(re.fullmatch(r"(19|20)\d\d", num)) and bool(YEAR_AFTER.search(after))
+
+
+def paddy_context(s):
+    return bool(PADDY_NAMES.search(s) or PADDY_CTX.search(s))
+
+
 def find_code(s):
     """First Neev code in the text with no digit next to it, not a year, rupee amount or paddy variety."""
     best = None
     for c in CODES:
         for m in re.finditer(r"(?<!\d)" + c + r"(?!\d)", s):
             before, after = s[:m.start()], s[m.end():]
-            if NOT_A_CODE_AFTER.search(after) or NOT_A_CODE_BEFORE.search(before):
+            if NOT_A_CODE_AFTER.search(after) or NOT_A_CODE_BEFORE.search(before) or _year(c, after):
                 continue
-            if c == "1401" and PADDY_NAMES.search(s):
+            if c == "1401" and paddy_context(s):
                 continue
             if best is None or m.start() < best[0]:
                 best = (m.start(), c)
@@ -255,21 +270,26 @@ def find_code(s):
 
 
 EXTRA_NUM = {re.sub(r"^(PB|PR)-", "", k): k for k in EXTRA if k[0].isdigit() or k[:3] in ("PB-", "PR-")}
-EXTRA_NAMES = re.compile(r"(?<![a-z])kent(?![a-z])|कैंट|केंट")
+EXTRA_NAMES = re.compile(r"(?<![a-z])kent(?![a-z])|(कैंट|केंट)(?=.*(जई|ओट|चारा|oat|jai|chara))|^(कैंट|केंट)\s*(जई|ओट)?$")
+PR_SPACED = re.compile(r"(?<![a-z])p\W{0,3}r\W{0,3}(?=\d)|पी\s*आर\s*")  # "p r 126", "p.r.126", "पी आर 126"
 
 
 def find_extra_code(s):
     """A Neev seed with no bot card yet (catalogue code). PR-114/126 need 'pr'; 1401 alone stays moong."""
     if EXTRA_NAMES.search(s):
         return "KENT"
+    if MONEY_RE.search(s):  # "6500 rupees ka nuksan" is money, not okra; price questions route on before this
+        return ""
+    s = PR_SPACED.sub("pr ", s)
     best = None
     for num, sku in EXTRA_NUM.items():
         rx = (r"(?<![a-z])(pr|पीआर)\W*" if sku.startswith("PR-") else r"(?<!\d)") + num + r"(?!\d)"
         for m in re.finditer(rx, s):
-            before = re.sub(r"(pb|pr|पीबी)\s*-\s*$", "", s[:m.start()])  # "PB-1509" is the code, not a range
-            if NOT_A_CODE_AFTER.search(s[m.end():]) or NOT_A_CODE_BEFORE.search(before):
+            # "PB-1509", "pusa-1509", "pusa no. 1509" name the code; a bare "-1509" or "/1509" does not
+            before = re.sub(r"(pb|pr|पीबी|pusa|पूसा|basmati|बासमती)\s*(no\.?)?\s*-?\s*$", "", s[:m.start()])
+            if NOT_A_CODE_AFTER.search(s[m.end():]) or NOT_A_CODE_BEFORE.search(before) or _year(num, s[m.end():]):
                 continue
-            if sku == "PB-1401" and not PADDY_NAMES.search(s):
+            if sku == "PB-1401" and not paddy_context(s):
                 continue
             if best is None or m.start() < best[0]:
                 best = (m.start(), sku)
@@ -284,8 +304,9 @@ def extra_reply(sku):
     return "\n".join(lines + ["", DEALER_RATE, "", PIN_LINE_PLAIN])  # one bold: the seed name
 
 
-FARM_Q_RE = re.compile(r"kitn[ae]\s*(beej|bij|seed|dal|daal|kilo|kg)|(beej|bij|seed)\s*(dar|rate)|बीज\s*दर|कितना\s*बीज|"
-                       r"कितने\s*किलो|कितना\s*(डाल|डले)|per\s*acre|प्रति\s*एकड़|एकड़\s*में\s*कितना|"
+FARM_Q_RE = re.compile(r"kitn[ae]\s*(beej|bij|seed|dal|daal)|kitn[ae]\s*(kilo|kg)\s*(\w+\s*)?(beej|bij|seed|bona|dal|boye)|"
+                       r"(beej|bij|seed)\s*(dar|rate)|बीज\s*दर|कितना\s*बीज|कितने\s*किलो\s*बीज|कितना\s*(डाल|डले)|"
+                       r"(beej|bij|seed)\s*per\s*acre|प्रति\s*एकड़\s*(कितना\s*)?बीज|एकड़\s*में\s*कितना\s*(बीज|डाल)|"
                        r"kab\s*(boye|boe|boyen|bona|bote|lagaye|lagayen|lagana|bijai|buwai)|sowing\s*time|"
                        r"(buwai|buai|bijai|bowai)\s*(ka|ki)\s*(time|samay)|बुवाई\s*कब|बिजाई\s*कब|कब\s*(बोएं|बोये|बोना|लगाएं)")
 WHICH_RE = re.compile(r"(konsa|konsi|kaunsa|kaunsi|kon\s*sa|kon\s*si|kaun\s*sa|kaun\s*si|कौन\s*सा|कौनसा|कौन\s*सी|कौनसी)"
@@ -431,7 +452,7 @@ def _route(s, pending, month):
     price = bool(PRICE_KW.search(s)) and not PRICE_TRAP.search(s)
     where = bool(WHERE.search(s) or ASKS_WHO_SELLS.search(s)) and "pata nahi" not in s and "पता नहीं" not in s
     extra = "" if code else find_extra_code(s)
-    if extra and not price and not where:
+    if extra and not (price or where or CALL_RE.search(s) or QUALITY_KW.search(s)):
         return _info(extra)
     if code:
         if price:
@@ -449,9 +470,11 @@ def _route(s, pending, month):
         return _out("seed_quality", QUALITY + "\n" + PIN_SHORT, "ask_pincode")
     if CALL_RE.search(s):
         return _out("call_request", CALL, "ask_pincode")
+    crop, codes = find_crop(s)
+    if not crop and CROP_OTHER_RE.search(s):  # "aloo kab boye", "tamatar ka kaunsa beej": say it plainly
+        return _out("crop_other", CROP_OTHER, "crop_menu")
     if SEASON_RE.search(s):
         return _out("season", season_reply(month), "ask_pincode")
-    crop, codes = find_crop(s)
     if crop:
         if codes == "forage":
             codes = forage_codes(month) or ["3808"]
@@ -462,8 +485,8 @@ def _route(s, pending, month):
         return _out("crop", variety_reply(crop, codes), "variety_list", crop=crop)
     if FARM_Q_RE.search(s):
         return _out("farm_question", FARM_Q, "crop_menu")
-    if WHICH_RE.search(s):  # "which seed is best?" with no crop: this month's sowing list, like SEASON_RE
-        return _out("season", season_reply(month), "ask_pincode")
+    if WHICH_RE.search(s):  # "which seed is best?" with no crop we can read: ask the crop
+        return _out("question", QUESTION, "crop_menu")
     if CROP_OTHER_RE.search(s):
         return _out("crop_other", CROP_OTHER, "crop_menu")
     if QUESTION_KW.search(s):
