@@ -1048,5 +1048,7 @@ import neev_router  # noqa: E402
 app.register_blueprint(neev_router.make_blueprint())
 import neev_weblead  # noqa: E402
 app.register_blueprint(neev_weblead.make_blueprint(lambda p: sheet_nearest(p), extract_mobile, run, qry))
+import neev_stats
+app.register_blueprint(neev_stats.make_blueprint(lambda: sheet_rows()))
 
 if __name__=="__main__": app.run(host="0.0.0.0",port=8080)
