@@ -13,6 +13,9 @@ def lead(client, monkeypatch):
         if sql.startswith("INSERT"):
             db["rows"].append(args)
     def fake_qry(sql, args=()):
+        if sql.startswith("UPDATE"):
+            db.setdefault("crops", []).append(args)
+            return [{"id": 1}] if db["rows"] else []
         return [{"id": 1}] if db["sent_recent"] else []
     monkeypatch.setattr(wl, "_db", {"run": fake_run, "qry": fake_qry})
     sent = []
@@ -89,3 +92,15 @@ def test_template_payload_house_style(client):
     assert p["variables"][1].startswith("*")
     one = wl.template_payload("9876543210", "152116", slots[:1])
     assert one["templateId"] == "neev_web_dealers_1" and len(one["variables"]) == 4
+
+
+def test_crop_after_lead(client, lead):
+    post(client)
+    r = client.post("/v2/web-lead/crop", json={"phone": "9876543210", "crop": "wheat"})
+    assert r.status_code == 200 and r.get_json()["crop"] == "wheat"
+    assert lead["crops"][-1] == ("wheat", "9876543210")
+
+
+def test_crop_rejects_unknown_crop_and_no_lead(client, lead):
+    assert client.post("/v2/web-lead/crop", json={"phone": "9876543210", "crop": "ganja"}).status_code == 400
+    assert client.post("/v2/web-lead/crop", json={"phone": "9876543210", "crop": "wheat"}).status_code == 404

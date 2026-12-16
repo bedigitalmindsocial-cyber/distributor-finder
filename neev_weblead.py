@@ -32,6 +32,8 @@ TEMPLATE_1 = os.environ.get("WEBLEAD_TEMPLATE_1", "neev_web_dealers_1")
 CONSENT_VERSION = "web-v1-2026-12-16"
 WA_NUMBER = "919719089000"
 PER_IP_PER_HOUR = 10
+CROPS = {"wheat": "गेहूं", "paddy": "धान", "maize": "मक्का", "mustard": "सरसों", "bajra": "बाजरा",
+         "moong": "मूंग", "fodder": "चारा", "vegetables": "सब्ज़ी"}
 
 _ip_hits = {}
 _ip_lock = threading.Lock()
@@ -155,6 +157,7 @@ def make_blueprint(nearest_fn, mobile_fn, run_fn, qry_fn):
             dealers_shown TEXT, dealers_count INT, consent_version TEXT,
             send_status TEXT, send_detail TEXT, ip_hash TEXT, page TEXT)""")
         _db["run"]("CREATE INDEX IF NOT EXISTS idx_web_leads_phone ON web_leads(phone, created_at)")
+        _db["run"]("ALTER TABLE web_leads ADD COLUMN IF NOT EXISTS crop TEXT")
         _table_ready["ok"] = True
 
     @bp.route("/v2/web-lead", methods=["POST", "OPTIONS"])
@@ -211,5 +214,33 @@ def make_blueprint(nearest_fn, mobile_fn, run_fn, qry_fn):
 
         return jsonify({"ok": True, "sent": status in ("sent", "skipped_24h"), "status": status,
                         "dealers_count": len(rows), "wa_link": wa_link(pin)})
+
+    @bp.route("/v2/web-lead/crop", methods=["POST", "OPTIONS"])
+    def web_lead_crop():
+        """Optional one-tap crop after the lead is saved. Updates the latest lead row for this phone."""
+        if request.method == "OPTIONS":
+            return "", 204
+        body = request.get_json(silent=True) or {}
+        phone = normalise_phone(body.get("phone"))
+        crop = str(body.get("crop") or "").strip().lower()
+        if not phone or crop not in CROPS:
+            return jsonify({"ok": False, "error": "bad_input"}), 400
+        ip = (request.headers.get("CF-Connecting-IP") or request.remote_addr or "")
+        if not ip_ok(ip):
+            return jsonify({"ok": False, "error": "rate_limited"}), 429
+        found = []
+        try:
+            ensure_table()
+            found = _db["qry"]("UPDATE web_leads SET crop=%s WHERE id=(SELECT id FROM web_leads WHERE phone=%s "
+                               "AND created_at > NOW() - INTERVAL '1 day' ORDER BY created_at DESC LIMIT 1) "
+                               "RETURNING id", (crop, phone)) or []
+        except Exception as e:
+            logging.error("web_leads crop: %s", e)
+        if not found:
+            return jsonify({"ok": False, "error": "no_recent_lead"}), 404
+        if send_allowed(phone) and os.environ.get("BOTSPACE_API_KEY"):
+            _post("/v1/contact", {"name": "Farmer " + phone[-4:], "phone": "+91" + phone,
+                                  "contactProperties": {"crop_interest": crop}})
+        return jsonify({"ok": True, "crop": crop})
 
     return bp
