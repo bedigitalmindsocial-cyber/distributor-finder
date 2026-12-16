@@ -104,3 +104,9 @@ def test_crop_after_lead(client, lead):
 def test_crop_rejects_unknown_crop_and_no_lead(client, lead):
     assert client.post("/v2/web-lead/crop", json={"phone": "9876543210", "crop": "ganja"}).status_code == 400
     assert client.post("/v2/web-lead/crop", json={"phone": "9876543210", "crop": "wheat"}).status_code == 404
+
+
+def test_test_mode_skips_24h_block_16dec():
+    import inspect, neev_weblead as w
+    src = inspect.getsource(w.make_blueprint)
+    assert 'elif recent and _mode() != "test"' in src

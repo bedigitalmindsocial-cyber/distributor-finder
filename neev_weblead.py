@@ -196,7 +196,7 @@ def make_blueprint(nearest_fn, mobile_fn, run_fn, qry_fn):
 
         if not slots:
             status, detail = "no_dealer", ""
-        elif recent:
+        elif recent and _mode() != "test":  # test numbers can be re-sent while testing
             status, detail = "skipped_24h", ""
         elif not send_allowed(phone):
             status, detail = "not_sent_" + _mode(), ""
