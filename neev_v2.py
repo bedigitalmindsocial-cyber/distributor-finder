@@ -87,6 +87,23 @@ def farmer_message(pin, dealers, so, place=""):
     return "\n".join(lines)
 
 
+def farmer_message_lang(message_hi, pin, has_dealers, lang):
+    """Swap the Hindi head/foot/no-dealer lines for the Sheet's D_* texts in the farmer's language."""
+    import neev_content
+    if lang not in neev_content.LANGS:
+        return message_hi
+    t = lambda k: (neev_content.STORE.text(k, lang) or "").replace("{pin}", pin)
+    if not has_dealers:
+        return t("D_NONE") or message_hi
+    lines = message_hi.split("\n")
+    head, foot = t("D_HEAD"), t("D_FOOT")
+    if head:
+        lines[0] = head
+    if foot and lines and lines[-1] == RATE_LINE:
+        lines[-1] = foot
+    return "\n".join(lines)
+
+
 def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
     """nearest_fn(pin) -> (rows, level); mobile_fn(details_hi) -> 'm1, m2';
     place_fn(pin) -> {'district','state','district_hi'} | None;
@@ -131,6 +148,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
         } for r in rows]
         info = (place_fn(pin) if place_fn else None) or {}
         so = dict(FALLBACK_SO)
+        message_hi = farmer_message(pin, out, so)
         return jsonify({
             "ok": True, "pincode": pin, "match_level": level,
             "district": info.get("district", ""), "state": info.get("state", ""),
@@ -138,7 +156,8 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
             "dealers_shown": ", ".join(d["name"] for d in out),  # flat fields: Botspace reads {var.field}
             "dealers_count": len(out),
             "date": _today_ist().isoformat(),
-            "message_hi": farmer_message(pin, out, so),  # no place name: 2019 data predates district splits
+            "message_hi": message_hi,  # no place name: 2019 data predates district splits
+            "message": farmer_message_lang(message_hi, pin, bool(out), request.args.get("lang", "hi")),
         })
 
     return bp

@@ -513,6 +513,21 @@ SAMPLE_MESSAGES = ["hi", "ok", "rate kya hai", "gehu", "sarso", "dhan", "chara",
                    "https://botspace-uploads.s3.eu-west-1.amazonaws.com/x.jpg", "नीव 4355 का क्या रेट है?"]
 
 
+def _reply_keys():
+    """Exact router reply text -> Sheet key R_<CONSTANT> (only whole constants map)."""
+    return {v: "R_" + k for k, v in globals().items()
+            if k.isupper() and isinstance(v, str) and k != "DEV" and len(v) > 8}
+
+
+def sheet_reply(reply_hi, lang):
+    """The Sheet's text for this reply in the farmer's language; falls back to the Hindi constant."""
+    import neev_content
+    key = _reply_keys().get(reply_hi)
+    if not key:
+        return reply_hi
+    return neev_content.STORE.text(key, lang if lang in neev_content.LANGS else "hi") or reply_hi
+
+
 def make_blueprint():
     bp = Blueprint("neev_router", __name__)
 
@@ -521,6 +536,7 @@ def make_blueprint():
         m = request.args.get("m", "")
         month = request.args.get("month", type=int)
         out = route(m, stage=request.args.get("stage", ""), month=month if month in MENU else None)
+        out["reply"] = sheet_reply(out.get("reply_hi", ""), request.args.get("lang", "hi"))
         out["ok"] = True
         return jsonify(out)
 
