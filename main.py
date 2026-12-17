@@ -1050,6 +1050,8 @@ import neev_weblead  # noqa: E402
 app.register_blueprint(neev_weblead.make_blueprint(lambda p: sheet_nearest(p), extract_mobile, run, qry))
 import neev_content  # noqa: E402
 app.register_blueprint(neev_content.make_blueprint(auth, run, qry))
+import neev_v3  # noqa: E402
+app.register_blueprint(neev_v3.make_blueprint(qry))
 import neev_stats
 app.register_blueprint(neev_stats.make_blueprint(lambda: sheet_rows()))
 
