@@ -522,10 +522,18 @@ def _reply_keys():
 def sheet_reply(reply_hi, lang):
     """The Sheet's text for this reply in the farmer's language; falls back to the Hindi constant."""
     import neev_content
+    from neev_v3 import DEFAULT_MSG
     key = _reply_keys().get(reply_hi)
     if not key:
         return reply_hi
-    return neev_content.STORE.text(key, lang if lang in neev_content.LANGS else "hi") or reply_hi
+    lang = lang if lang in neev_content.LANGS else "hi"
+    # The Sheet keeps a router reply under the bot-message key when both share the same Hindi text.
+    keys = [key] + [k for k, v in DEFAULT_MSG.items() if not k.startswith("R_") and v == reply_hi]
+    for k in keys:
+        t = neev_content.STORE.text(k, lang)
+        if t:
+            return t
+    return reply_hi
 
 
 def make_blueprint():

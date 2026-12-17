@@ -41,3 +41,11 @@ def test_dealers_message_default_lang_is_hindi(client, monkeypatch):
     store(monkeypatch, [])
     d = client.get("/v2/dealers?pincode=125001").get_json()
     assert d["message"] == d["message_hi"]
+
+
+def test_router_reply_stored_under_bot_key(client, monkeypatch):
+    import json, os
+    d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "messages_hi_default.json"), encoding="utf-8"))
+    bot_key = next(k for k in d if not k.startswith("R_") and d[k] == neev_router.WELCOME)
+    store(monkeypatch, [{"key": bot_key, "lang": "pa", "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ"}])
+    assert neev_router.sheet_reply(neev_router.WELCOME, "pa") == "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ"
