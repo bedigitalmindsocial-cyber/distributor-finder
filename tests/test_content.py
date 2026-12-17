@@ -95,3 +95,13 @@ def test_mode_and_allowed(monkeypatch):
     assert s.allowed("8427306616") and not s.allowed("9999999999")
     monkeypatch.setenv("CONTENT_MODE", "live")
     assert s.allowed("9999999999")
+
+
+def test_snapshot_restore_roundtrip():
+    import json
+    s = ContentStore()
+    s.load(doc())
+    t = ContentStore()
+    t.restore(json.loads(json.dumps(s.snapshot(), ensure_ascii=False)))
+    assert t.card("4355", "pa") == s.card("4355", "pa")
+    assert t.menu(12, "hi") == s.menu(12, "hi") and t.version == s.version

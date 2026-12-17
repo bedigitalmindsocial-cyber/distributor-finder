@@ -8,9 +8,13 @@ or is missing from a push, keeps its last good value, so a bad edit in the
 Sheet never blanks the bot. Products (Live flags) and menus are replaced
 whole on every accepted push.
 """
+import json
+import logging
 import os
 import re
 import threading
+
+from flask import Blueprint, jsonify, request
 
 LANGS = ("hi", "pa", "en")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -146,6 +150,29 @@ class ContentStore:
                 out.append({"code": code, "name": (c or {}).get("name") or code})
         return out
 
+    # ---- persistence --------------------------------------------------
+    def snapshot(self):
+        with self._lock:
+            return {"version": self.version,
+                    "content": [dict(v, code=k[0], lang=k[1]) for k, v in self.content.items()],
+                    "messages": [{"key": k[0], "lang": k[1], "text": v} for k, v in self.messages.items()],
+                    "buttons": [{"key": k[0], "lang": k[1], "label": v} for k, v in self.buttons.items()],
+                    "live": sorted(self.live), "menus": self.menus}
+
+    def restore(self, snap):
+        with self._lock:
+            self.version = snap.get("version")
+            self.content = {(r["code"], r["lang"]): {f: r.get(f, "") for f in ("name", "text", "poster", "video", "voice")}
+                            for r in snap.get("content") or []}
+            self.messages = {(r["key"], r["lang"]): r["text"] for r in snap.get("messages") or []}
+            self.buttons = {(r["key"], r["lang"]): r["label"] for r in snap.get("buttons") or []}
+            self.live = set(snap.get("live") or [])
+            self.menus = snap.get("menus") or {}
+
+    def counts(self):
+        return {"content": len(self.content), "messages": len(self.messages),
+                "buttons": len(self.buttons), "live": len(self.live), "menus": len(self.menus)}
+
     # ---- switch -----------------------------------------------------
     @staticmethod
     def mode():
@@ -163,3 +190,56 @@ class ContentStore:
 
 
 STORE = ContentStore()
+_BOOT = {"done": False, "at": 0.0}
+
+
+def ensure_loaded(qry_fn):
+    """Load the last saved snapshot once (retry at most every 60 s if the DB is down)."""
+    import time
+    if _BOOT["done"] or time.time() - _BOOT["at"] < 60:
+        return
+    _BOOT["at"] = time.time()
+    try:
+        rows = qry_fn("SELECT doc FROM bot_content ORDER BY id DESC LIMIT 1")
+        if rows:
+            d = rows[0]["doc"]
+            STORE.restore(json.loads(d) if isinstance(d, str) else d)
+        _BOOT["done"] = True
+    except Exception as e:  # no DB in tests / cold DB: keep serving fallbacks
+        logging.warning("bot_content load failed: %s", e)
+
+
+def make_blueprint(auth, run_fn, qry_fn):
+    bp = Blueprint("neev_content", __name__)
+    try:
+        run_fn("CREATE TABLE IF NOT EXISTS bot_content(id SERIAL PRIMARY KEY, version TEXT, doc JSONB, "
+               "rejected JSONB, created_at TIMESTAMPTZ DEFAULT NOW())")
+    except Exception as e:
+        logging.warning("bot_content table: %s", e)
+
+    @bp.post("/admin/content")
+    @auth
+    def publish():
+        ensure_loaded(qry_fn)
+        doc = request.get_json(silent=True)
+        if not isinstance(doc, dict):
+            return jsonify({"ok": False, "error": "body must be a JSON object"}), 400
+        out = STORE.load(doc)
+        saved = False
+        if not out.get("ignored"):
+            try:
+                run_fn("INSERT INTO bot_content(version, doc, rejected) VALUES (%s, %s::jsonb, %s::jsonb)",
+                       (out["version"], json.dumps(STORE.snapshot(), ensure_ascii=False),
+                        json.dumps(out["rejected"], ensure_ascii=False)))
+                saved = True
+            except Exception as e:
+                logging.error("bot_content save failed: %s", e)
+        return jsonify(dict(out, ok=True, saved=saved))
+
+    @bp.get("/admin/content/status")
+    @auth
+    def status():
+        ensure_loaded(qry_fn)
+        return jsonify({"ok": True, "version": STORE.version, "counts": STORE.counts(), "mode": STORE.mode()})
+
+    return bp
