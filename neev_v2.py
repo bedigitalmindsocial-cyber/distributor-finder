@@ -65,11 +65,12 @@ def bold_name(name):
     return ("*" + core + "*" if core else "") + town
 
 
-def farmer_message(pin, dealers, so, place=""):
+def farmer_message(pin, dealers, so, place="", town=""):
     if not dealers:
         return OUT_OF_AREA_MSG
     where = pin + (" (" + place + ")" if place else "")
-    lines = ["आपके पिनकोड " + where + " के पास नीव सीड्स के डीलर:", ""]
+    head = (town + " के पास नीव सीड्स के डीलर:") if town else ("आपके पिनकोड " + where + " के पास नीव सीड्स के डीलर:")
+    lines = [head, ""]
     for i, d in enumerate(dealers, 1):
         if i > 1:
             lines.append("")
@@ -87,7 +88,7 @@ def farmer_message(pin, dealers, so, place=""):
     return "\n".join(lines)
 
 
-def farmer_message_lang(message_hi, pin, has_dealers, lang):
+def farmer_message_lang(message_hi, pin, has_dealers, lang, town=""):
     """Swap the Hindi head/foot/no-dealer lines for the Sheet's D_* texts in the farmer's language."""
     import neev_content
     if lang not in neev_content.LANGS:
@@ -96,7 +97,7 @@ def farmer_message_lang(message_hi, pin, has_dealers, lang):
     if not has_dealers:
         return t("D_NONE") or message_hi
     lines = message_hi.split("\n")
-    head, foot = t("D_HEAD"), t("D_FOOT")
+    head, foot = (t("D_HEAD_TOWN").replace("{place}", town) if town else t("D_HEAD")), t("D_FOOT")
     if head:
         lines[0] = head
     if foot and lines and lines[-1] == RATE_LINE:
@@ -119,6 +120,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
     def dealers():
         raw = request.args.get("pincode", "")
         pin = normalise_pincode(raw)
+        town = ""
         place = (request.args.get("place") or "").strip()
         if not pin and not place and resolve_fn and re.search(r"[^\W\d_]", raw or ""):
             # The bot sends whatever the farmer typed as ?pincode=; a town name is resolved here.
@@ -128,6 +130,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
                 return jsonify({"ok": False, "error": "need_choice", "candidates": cands}), 400
             if cands:
                 pin = cands[0]["pincode"]
+                town = cands[0].get("label_hi") or raw.strip()
         if not pin and place and resolve_fn:
             cands = resolve_fn(place)
             if len(cands) > 1:
@@ -148,7 +151,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
         } for r in rows]
         info = (place_fn(pin) if place_fn else None) or {}
         so = dict(FALLBACK_SO)
-        message_hi = farmer_message(pin, out, so)
+        message_hi = farmer_message(pin, out, so, town=town)
         return jsonify({
             "ok": True, "pincode": pin, "match_level": level,
             "district": info.get("district", ""), "state": info.get("state", ""),
@@ -157,7 +160,7 @@ def make_blueprint(nearest_fn, mobile_fn, place_fn=None, resolve_fn=None):
             "dealers_count": len(out),
             "date": _today_ist().isoformat(),
             "message_hi": message_hi,  # no place name: 2019 data predates district splits
-            "message": farmer_message_lang(message_hi, pin, bool(out), request.args.get("lang", "hi")),
+            "message": farmer_message_lang(message_hi, pin, bool(out), request.args.get("lang", "hi"), town=town),
         })
 
     return bp

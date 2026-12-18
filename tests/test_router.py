@@ -355,7 +355,7 @@ def test_whatsapp_formatting_house_style():
         for line in t.splitlines():
             if "97190 89000" in line or "https://" in line:
                 assert line.startswith(("📞 ", "🌐 ")), line
-    assert "👉 अपना *6 अंकों का पिनकोड*" in r.PIN_WHY + "\n" + r.PIN_LINE
+    assert "👉 अपना *पिनकोड या कस्बे का नाम*" in r.PIN_WHY + "\n" + r.PIN_LINE
 
 
 # ---------- 10 Dec 2026: farmers ask by crop and need, not by code ----------

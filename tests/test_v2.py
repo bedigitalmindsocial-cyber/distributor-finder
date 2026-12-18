@@ -203,3 +203,19 @@ def test_dealer_names_bold_and_blocks_spaced():
     assert "2. *भारत बीज केंद्र*" in msg
     assert "75058 21866\n\n2." in msg
     assert "और मदद के लिए नीव सीड्स:\n📞 97190 89000\n\nरेट और स्टॉक" in msg
+
+
+def test_town_name_reply_names_the_town_not_the_pin():
+    import neev_v2
+    msg = neev_v2.farmer_message("125001", [{"name": "A", "mobile": "9876543210"}], {"source": "fallback", "mobile": "9719089000"}, town="हिसार")
+    assert msg.startswith("हिसार के पास नीव सीड्स के डीलर:") and "पिनकोड" not in msg.split("\n")[0]
+    assert neev_v2.farmer_message("125001", [{"name": "A", "mobile": "9876543210"}], {"source": "fallback", "mobile": "9719089000"}).startswith("आपके पिनकोड 125001 के पास")
+
+
+def test_every_pin_ask_also_offers_a_town_name():
+    import json, neev_router as r
+    d = json.load(open("data/messages_hi_default.json", encoding="utf-8"))
+    asks = [v for k, v in d.items() if "पिनकोड" in v and k not in ("R_PIN_WRONG", "PIN_WRONG")]
+    asks += [r.PIN_LINE, r.PIN_LINE_PLAIN, r.PIN_WHY, r.PIN_REMIND, r.PRICE_AT_PIN, r.OK_AT_PIN]
+    missing = [a[:40] for a in asks if "कस्ब" not in a]
+    assert not missing, missing
